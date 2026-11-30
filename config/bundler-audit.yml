@@ -2,4 +2,8 @@
 # CVEs that are not relevant to the application can be enumerated on the ignore list below.
 
 ignore:
-  - CVE-THAT-DOES-NOT-APPLY
+  # view_component 3.x: slot/content state can leak across reused component instances.
+  # Fixed in view_component >= 4.14, but solidus_admin 4.8 pins view_component ~> 3.9.
+  # Only affects admin screens (staff only). Remove this entry once Solidus allows 4.x.
+  # Accepted by repo owner on 2026-11-30.
+  - GHSA-8qw7-6phv-7q6p
