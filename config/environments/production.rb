@@ -30,6 +30,11 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
 
+  # sassc-rails (pulled in by solidus_backend) registers itself as the CSS
+  # compressor and chokes on Tailwind's modern syntax, e.g. rgb(0 0 0 / 50%).
+  # Tailwind already minifies its own output, so skip Sprockets compression.
+  config.assets.css_compressor = nil
+
   # Skip http-to-https redirect for the default health check endpoint.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
