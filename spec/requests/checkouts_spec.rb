@@ -15,7 +15,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
     let!(:order) { create(:order_with_line_items) }
 
     it "checks if the user is authorized for :edit" do
-      get checkout_path, params: {state: "address"}
+      get checkout_path, params: { state: "address" }
 
       expect(assigns[:order]).to eq order
       expect(status).to eq(200)
@@ -23,21 +23,21 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
 
     it "redirects to the cart path if checkout_allowed? return false" do
       order.line_items.destroy_all
-      get checkout_path, params: {state: "delivery"}
+      get checkout_path, params: { state: "delivery" }
 
       expect(response).to redirect_to(cart_path)
     end
 
     it "redirects to the cart path if current_order is nil" do
       order.destroy
-      get checkout_path, params: {state: "delivery"}
+      get checkout_path, params: { state: "delivery" }
 
       expect(response).to redirect_to(cart_path)
     end
 
     it "redirects to cart if order is completed" do
       order.touch(:completed_at)
-      get checkout_path, params: {state: "address"}
+      get checkout_path, params: { state: "address" }
 
       expect(response).to redirect_to(cart_path)
     end
@@ -46,7 +46,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
     it "redirects to current step trying to access a future step" do
       order.update_column(:state, "address")
 
-      get checkout_path, params: {state: "delivery"}
+      get checkout_path, params: { state: "delivery" }
       expect(response).to redirect_to checkout_state_path("address")
     end
   end
@@ -56,7 +56,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
 
     it "checks if the user is authorized for :edit" do
       expect do
-        patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+        patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
       end.to change { order.reload.state }.from("cart").to("delivery")
     end
 
@@ -75,7 +75,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
         let!(:order) { create(:order_with_line_items, state: "cart") }
 
         it "assigns order" do
-          patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+          patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
           expect(assigns[:order]).not_to be_nil
         end
 
@@ -121,7 +121,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
           let(:order_bill_address_attributes) { order.reload.bill_address.attributes.except("created_at", "updated_at").compact }
 
           it "tries to associate user addresses to order" do
-            patch update_checkout_path(state: "address", order: {email: "test@email.com"})
+            patch update_checkout_path(state: "address", order: { email: "test@email.com" })
 
             expect(order_ship_address_attributes).to eq user_ship_address_attributes
             expect(order_bill_address_attributes).to eq user_bill_address_attributes
@@ -296,13 +296,13 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
 
     context "save unsuccessful" do
       it "does not assign order" do
-        patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+        patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
         expect(assigns[:order]).not_to be_nil
       end
 
       it "renders the edit template" do
         order.line_items.destroy_all
-        patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+        patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
         expect(response).to redirect_to(cart_path)
       end
     end
@@ -335,7 +335,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
             .and_raise(Spree::Core::GatewayError.new("Invalid something or other."))
         end
 
-        patch update_checkout_path(state: order.state, order: {bill_address_attributes: address_params})
+        patch update_checkout_path(state: order.state, order: { bill_address_attributes: address_params })
       end
 
       it "renders the edit template and display exception message" do
@@ -355,7 +355,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
         end
 
         it "due to the order having errors" do
-          patch update_checkout_path(state: order.state, order: {bill_address_attributes: address_params})
+          patch update_checkout_path(state: order.state, order: { bill_address_attributes: address_params })
           expect(flash[:error]).to eq("Valid shipping address required")
           expect(response).to redirect_to(checkout_state_path("address"))
         end
@@ -369,7 +369,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
         end
 
         it "redirects due to no available shipping rates for any of the shipments" do
-          patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+          patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
           expect(request.flash.to_h["error"]).to eq(I18n.t("spree.items_cannot_be_shipped"))
           expect(response).to redirect_to(checkout_state_path("address"))
         end
@@ -400,7 +400,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
         end
 
         it "redirects the customer to the cart page with an error message" do
-          patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+          patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
           expect(flash[:error]).to eq(I18n.t("spree.insufficient_stock_for_order"))
           expect(response).to redirect_to(cart_path)
         end
@@ -418,7 +418,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
           end
 
           it "redirects the customer to the address checkout page with an error message" do
-            patch update_checkout_path(state: "address", order: {bill_address_attributes: address_params})
+            patch update_checkout_path(state: "address", order: { bill_address_attributes: address_params })
             error = I18n.t("spree.inventory_error_flash_for_insufficient_shipment_quantity", unavailable_items: order.products.first.name)
             expect(flash[:error]).to eq(error)
             expect(response).to redirect_to(checkout_state_path(state: :address))
@@ -467,7 +467,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
     end
 
     it "doesn't set a default shipping address on the order" do
-      get checkout_path, params: {state: order.state, order: {bill_address_attributes: address_params}}
+      get checkout_path, params: { state: order.state, order: { bill_address_attributes: address_params } }
       expect(assigns[:order].ship_address).to be_nil
     end
 
@@ -480,7 +480,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
 
   context "when there are line items not shippable" do
     let(:order) { create(:order_with_line_items, state: "payment") }
-    let(:differentiator) { instance_double(Spree::Stock::Differentiator, missing: {order.variants.first => 1}) }
+    let(:differentiator) { instance_double(Spree::Stock::Differentiator, missing: { order.variants.first => 1 }) }
 
     before do
       allow(Spree::Stock::Differentiator).to receive(:new) { differentiator }
@@ -488,7 +488,7 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
 
     it "removes unshippable items before payment" do
       expect do
-        patch update_checkout_path(state: "payment", order: {email: "johndoe@example.com"})
+        patch update_checkout_path(state: "payment", order: { email: "johndoe@example.com" })
       end.to change { order.line_items.reload.to_a.size }.from(1).to(0)
     end
   end

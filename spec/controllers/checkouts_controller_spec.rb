@@ -19,14 +19,14 @@ RSpec.describe CheckoutsController, type: :controller do
         before { allow(controller).to receive(:spree_current_user) { user } }
 
         it "proceeds to the first checkout step" do
-          get :edit, params: {state: "address"}
+          get :edit, params: { state: "address" }
           expect(response).to render_template :edit
         end
       end
 
       context "when not authenticated as guest" do
         it "redirects to registration step" do
-          get :edit, params: {state: "address"}
+          get :edit, params: { state: "address" }
           expect(response).to redirect_to new_checkout_session_path
         end
       end
@@ -35,7 +35,7 @@ RSpec.describe CheckoutsController, type: :controller do
         before { order.email = "guest@solidus.io" }
 
         it "proceeds to the first checkout step" do
-          get :edit, params: {state: "address"}
+          get :edit, params: { state: "address" }
           expect(response).to render_template :edit
         end
 
@@ -45,7 +45,7 @@ RSpec.describe CheckoutsController, type: :controller do
           end
 
           it "redirects to registration step" do
-            get :edit, params: {state: "address"}
+            get :edit, params: { state: "address" }
             expect(response).to redirect_to new_checkout_session_path
           end
         end
@@ -61,14 +61,14 @@ RSpec.describe CheckoutsController, type: :controller do
         before { allow(controller).to receive(:spree_current_user) { user } }
 
         it "proceeds to the first checkout step" do
-          get :edit, params: {state: "address"}
+          get :edit, params: { state: "address" }
           expect(response).to render_template :edit
         end
       end
 
       context "when authenticated as guest" do
         it "proceeds to the first checkout step" do
-          get :edit, params: {state: "address"}
+          get :edit, params: { state: "address" }
           expect(response).to render_template :edit
         end
       end
@@ -89,7 +89,7 @@ RSpec.describe CheckoutsController, type: :controller do
 
         it "redirects to the tokenized order view" do
           request.cookie_jar.signed[:guest_token] = "ABC"
-          post :update, params: {state: "confirm"}
+          post :update, params: { state: "confirm" }
           expect(response).to redirect_to token_order_path(order, "ABC")
           expect(flash.notice).to eq I18n.t("spree.order_processed_successfully")
         end
@@ -103,7 +103,7 @@ RSpec.describe CheckoutsController, type: :controller do
         end
 
         it "redirects to the standard order view" do
-          post :update, params: {state: "confirm"}
+          post :update, params: { state: "confirm" }
           expect(response).to redirect_to order_path(order)
         end
       end

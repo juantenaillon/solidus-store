@@ -9,14 +9,14 @@ RSpec.describe UsersController, type: :controller do
 
   context "#load_object" do
     it "redirects to signup path if user is not found" do
-      put :update, params: {user: {email: "foobar@example.com"}}
+      put :update, params: { user: { email: "foobar@example.com" } }
       expect(response).to redirect_to login_path
     end
   end
 
   context "#create" do
     it "creates a new user" do
-      post :create, params: {user: {email: "foobar@example.com", password: "foobar123", password_confirmation: "foobar123"}}
+      post :create, params: { user: { email: "foobar@example.com", password: "foobar123", password_confirmation: "foobar123" } }
       expect(assigns[:user].new_record?).to be false
     end
   end
@@ -26,7 +26,7 @@ RSpec.describe UsersController, type: :controller do
 
     context "when updating own account" do
       context "when user updated successfuly" do
-        before { put :update, params: {user: {email: "mynew@email-address.com"}} }
+        before { put :update, params: { user: { email: "mynew@email-address.com" } } }
 
         it "saves user" do
           expect(assigns[:user].email).to eq "mynew@email-address.com"
@@ -42,7 +42,7 @@ RSpec.describe UsersController, type: :controller do
       end
 
       context "when user not valid" do
-        before { put :update, params: {user: {email: ""}} }
+        before { put :update, params: { user: { email: "" } } }
 
         it "does not affect spree_current_user" do
           expect(subject.spree_current_user.email).to eq user.email
@@ -52,7 +52,7 @@ RSpec.describe UsersController, type: :controller do
       context "when updating password" do
         before do
           stub_spree_preferences(Spree::Auth::Config, signout_after_password_change: signout_after_change)
-          put :update, params: {user: {password: "foobar123", password_confirmation: "foobar123"}}
+          put :update, params: { user: { password: "foobar123", password_confirmation: "foobar123" } }
         end
 
         context "when signout after password change is enabled" do
@@ -74,7 +74,7 @@ RSpec.describe UsersController, type: :controller do
     end
 
     it "does not update roles" do
-      put :update, params: {user: {spree_role_ids: [role.id]}}
+      put :update, params: { user: { spree_role_ids: [ role.id ] } }
       expect(assigns[:user].spree_roles).to_not include role
     end
   end

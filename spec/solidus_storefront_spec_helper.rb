@@ -81,7 +81,7 @@ RSpec.configure do |config|
   end
 
   config.before(:each, with_guest_session: true) do
-    allow_any_instance_of(ActionDispatch::Cookies::CookieJar).to receive(:signed) { {guest_token: order.guest_token} }
+    allow_any_instance_of(ActionDispatch::Cookies::CookieJar).to receive(:signed) { { guest_token: order.guest_token } }
   end
 
   config.around(:each, caching: true) do |example|

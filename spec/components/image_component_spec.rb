@@ -23,7 +23,7 @@ RSpec.describe ImageComponent, type: :component do
     context "when an image is provided" do
       let(:alt) { "some-alt" }
       let(:image) { build(:image, alt: alt) }
-      let(:arguments) { {image: image} }
+      let(:arguments) { { image: image } }
 
       context "when the image has an alt" do
         let(:alt) { "some-alt" }
@@ -50,8 +50,8 @@ RSpec.describe ImageComponent, type: :component do
           image: build(:image),
           size: :small,
           itemprop: "some-itemprop",
-          classes: ["some-class"],
-          data: {key: "value"}
+          classes: [ "some-class" ],
+          data: { key: "value" }
         }
       end
 

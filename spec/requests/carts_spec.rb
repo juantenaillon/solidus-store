@@ -44,18 +44,18 @@ RSpec.describe "Cart", type: :request do
       it "renders the edit view (on failure)" do
         # email validation is only after address state
         order.update_column(:state, "delivery")
-        patch cart_path, params: {order: {email: ""}}
+        patch cart_path, params: { order: { email: "" } }
         expect(response).to render_template :show
       end
 
       it "redirects to cart path (on success)" do
-        patch cart_path, params: {order: {email: "test@email.com"}}
+        patch cart_path, params: { order: { email: "test@email.com" } }
         expect(response).to redirect_to(cart_path)
       end
 
       it "advances the order if :checkout button is pressed" do
         expect do
-          patch cart_path, params: {checkout: true}
+          patch cart_path, params: { checkout: true }
         end.to change { order.reload.state }.from("cart").to("address")
 
         expect(response).to redirect_to checkout_state_path("address")
@@ -66,7 +66,7 @@ RSpec.describe "Cart", type: :request do
 
         it "does not allow creating a payment" do
           expect {
-            patch cart_path, params: {order: {payments_attributes: [{amount: 10.0, payment_method_id: check.id}]}}
+            patch cart_path, params: { order: { payments_attributes: [ { amount: 10.0, payment_method_id: check.id } ] } }
           }.not_to change { order.reload.payments.count }
         end
       end
@@ -91,7 +91,7 @@ RSpec.describe "Cart", type: :request do
     it "removes line items on update" do
       expect(order.line_items.count).to eq 1
 
-      patch cart_path, params: {order: {line_items_attributes: {"0" => {id: line_item.id, quantity: 0}}}}
+      patch cart_path, params: { order: { line_items_attributes: { "0" => { id: line_item.id, quantity: 0 } } } }
 
       expect(order.reload.line_items.count).to eq 0
     end

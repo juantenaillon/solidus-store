@@ -12,7 +12,7 @@ class FilterComponent < ViewComponent::Base
   end
 
   def call
-    safe_join([filter_list_title, filter_list].compact) if filter_list
+    safe_join([ filter_list_title, filter_list ].compact) if filter_list
   end
 
   private
@@ -58,6 +58,6 @@ class FilterComponent < ViewComponent::Base
   end
 
   def labels
-    @labels ||= filter[:labels] || filter[:conds].map { |m, c| [m, m] }
+    @labels ||= filter[:labels] || filter[:conds].map { |m, c| [ m, m ] }
   end
 end

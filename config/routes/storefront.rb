@@ -9,11 +9,11 @@ devise_for(:user, {
     passwords: "user_passwords",
     confirmations: "user_confirmations"
   },
-  skip: [:unlocks, :omniauth_callbacks],
-  path_names: {sign_out: "logout"}
+  skip: [ :unlocks, :omniauth_callbacks ],
+  path_names: { sign_out: "logout" }
 })
 
-resources :users, only: [:edit, :update]
+resources :users, only: [ :edit, :update ]
 
 devise_scope :spree_user do
   get "/login", to: "user_sessions#new", as: :login
@@ -30,7 +30,7 @@ end
 
 resource :account, controller: "users"
 
-resources :products, only: [:index, :show]
+resources :products, only: [ :index, :show ]
 
 resources :autocomplete_results, only: :index
 
@@ -53,7 +53,7 @@ resources :orders, only: :show do
   resources :coupon_codes, only: :create
 end
 
-resource :cart, only: [:show, :update] do
+resource :cart, only: [ :show, :update ] do
   put "empty"
 end
 

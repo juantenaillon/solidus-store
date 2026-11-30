@@ -23,7 +23,7 @@ class UserSessionsController < Devise::SessionsController
           render :new
         end
         format.js do
-          render json: {error: t("devise.failure.invalid")},
+          render json: { error: t("devise.failure.invalid") },
             status: :unprocessable_entity
         end
       end

@@ -13,11 +13,11 @@ module LayoutHelper
   def simple_canonical_tag(
     host: current_store&.url,
     collection_actions: %w[index],
-    allowed_parameters: [:keywords, :page, :search, :taxon]
+    allowed_parameters: [ :keywords, :page, :search, :taxon ]
   )
     path_without_extension = request.path
-      .sub(/\.#{params[:format]}$/, "")
-      .sub(/\/$/, "")
+    path_without_extension = path_without_extension.delete_suffix(".#{params[:format]}") if params[:format].present?
+    path_without_extension = path_without_extension.delete_suffix("/")
 
     href = "#{request.protocol}#{host}#{path_without_extension}"
 

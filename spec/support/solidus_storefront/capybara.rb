@@ -13,7 +13,7 @@ RSpec.configure do |config|
   end
 
   config.before(:each, type: :system, js: true) do |example|
-    screen_size = example.metadata[:screen_size] || [1800, 1400]
+    screen_size = example.metadata[:screen_size] || [ 1800, 1400 ]
     using = (ENV["CAPYBARA_DRIVER"] == "selenium") ? :firefox : :headless_firefox
 
     driven_by(:selenium, using: using, screen_size: screen_size)

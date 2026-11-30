@@ -34,13 +34,13 @@ RSpec.describe "Product", type: :request, with_signed_in_user: true do
     # Regression test for https://github.com/spree/spree/issues/2249
     it "doesn't error when given an invalid referer" do
       # Previously a URI::InvalidURIError exception was being thrown
-      get product_path(product.to_param), headers: {"HTTP_REFERER" => "not|a$url"}
+      get product_path(product.to_param), headers: { "HTTP_REFERER" => "not|a$url" }
     end
   end
 
   context "when invalid search params are passed" do
     it "raises ActionController::BadRequest" do
-      get products_path, params: {search: "blurb"}
+      get products_path, params: { search: "blurb" }
       expect(response.status).to eq(400)
     end
   end

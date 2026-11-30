@@ -22,7 +22,7 @@ RSpec.describe "Free shipping promotions", type: :system, js: true do
     create(
       :promotion,
       apply_automatically: true,
-      promotion_actions: [Spree::Promotion::Actions::FreeShipping.new],
+      promotion_actions: [ Spree::Promotion::Actions::FreeShipping.new ],
       name: "Free Shipping",
       starts_at: 1.day.ago,
       expires_at: 1.day.from_now
