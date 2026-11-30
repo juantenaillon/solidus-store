@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  # Matrixify product import (admin only). Declared before the admin engines so
+  # it is not swallowed by their routes.
+  namespace :admin do
+    resources :catalog_imports, only: %i[index show create]
+  end
+
   mount SolidusAdmin::Engine, at: "/admin", constraints: ->(req) {
     req.cookies["solidus_admin"] != "false" &&
     req.params["solidus_admin"] != "false"

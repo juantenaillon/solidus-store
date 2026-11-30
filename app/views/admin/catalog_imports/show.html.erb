@@ -1,0 +1,20 @@
+<% admin_breadcrumb(link_to("Import products", admin_catalog_imports_path)) %>
+<% admin_breadcrumb("Import ##{@catalog_import.id}") %>
+
+<% unless @catalog_import.finished? %>
+  <meta http-equiv="refresh" content="5">
+<% end %>
+
+<p><strong>Status:</strong> <%= @catalog_import.status %>
+  <% unless @catalog_import.finished? %>(this page refreshes every 5 seconds)<% end %></p>
+<p><strong>File:</strong> <%= @catalog_import.file.filename %></p>
+
+<% stats = @catalog_import.stats.except("warnings") %>
+<% if stats.any? %>
+  <ul>
+    <% stats.each do |key, value| %><li><%= key.humanize %>: <%= value %></li><% end %>
+  </ul>
+<% end %>
+
+<h5>Log</h5>
+<pre style="max-height: 480px; overflow: auto; white-space: pre-wrap;"><%= @catalog_import.log.presence || "Waiting to start…" %></pre>
