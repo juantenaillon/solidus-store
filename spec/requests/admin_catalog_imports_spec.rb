@@ -13,14 +13,13 @@ RSpec.describe "Admin catalog imports", type: :request do
 
   let(:file) { fixture_file_upload("matrixify_products.csv", "text/csv") }
 
-  def log_in(user)
-    post "/login", params: { spree_user: { email: user.email, password: "secret123" } }
-  end
+  before { create(:store) }
+
 
   context "as a customer" do
-    let(:user) { create(:user, password: "secret123") }
+    let(:user) { create(:user) }
 
-    before { log_in(user) }
+    before { sign_in(user) }
 
     it "cannot see or start imports" do
       get "/admin/catalog_imports"
@@ -32,9 +31,9 @@ RSpec.describe "Admin catalog imports", type: :request do
   end
 
   context "as an admin" do
-    let(:admin) { create(:admin_user, password: "secret123") }
+    let(:admin) { create(:admin_user) }
 
-    before { log_in(admin) }
+    before { sign_in(admin) }
 
     it "uploads the file and queues the import" do
       get "/admin/catalog_imports"

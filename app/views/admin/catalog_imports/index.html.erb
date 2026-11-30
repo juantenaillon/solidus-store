@@ -30,7 +30,7 @@
         <tr>
           <td><%= link_to l(import.created_at, format: :short), admin_catalog_import_path(import) %></td>
           <td><%= import.file.filename if import.file.attached? %></td>
-          <td><%= import.status %></td>
+          <td><%= import.display_status %></td>
           <td><%= import.stats.except("warnings").map { |k, v| "#{k.humanize}: #{v}" }.join(", ") %></td>
         </tr>
       <% end %>

@@ -12,8 +12,20 @@ class CatalogImport < ApplicationRecord
   validates :file, presence: true
   validate :file_is_spreadsheet
 
+  # A running import logs every product, so no log line for this long means the
+  # process died (for example a restart or out-of-memory kill) mid-import.
+  STALE_AFTER = 10.minutes
+
   def finished?
-    %w[done failed].include?(status)
+    %w[done failed].include?(status) || interrupted?
+  end
+
+  def interrupted?
+    %w[pending running].include?(status) && updated_at < STALE_AFTER.ago
+  end
+
+  def display_status
+    interrupted? ? "interrupted, start it again (it continues where it stopped)" : status
   end
 
   def append_log(line)

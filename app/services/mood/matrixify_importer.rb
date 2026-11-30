@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "csv"
 require "net/http"
 
 module Mood
@@ -60,6 +61,8 @@ module Mood
         end
         ActiveRecord::Base.transaction { import_product(handle, top, product_rows) }
         imported << handle
+        log "#{imported.size}. #{top["Title"]}"
+        GC.start if (imported.size % 10).zero? # keep peak memory flat on small servers
       rescue StandardError => e
         warn "#{handle}: #{e.class}: #{e.message}"
       end
@@ -73,14 +76,48 @@ module Mood
 
     # ---- reading ----------------------------------------------------------
 
+    # Only these columns are kept. Matrixify exports ~280 columns; holding all
+    # of them for every row costs ~230 MB, more than a 512 MB server can spare.
+    def wanted_columns
+      @wanted_columns ||= Set.new(
+        [ "Handle", "Title", "Body HTML", "Type", "Tags", "Status", "Smart Collections",
+          "Image Src", "Image Position", "Image Alt Text",
+          "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value", "Option3 Name", "Option3 Value",
+          "Variant SKU", "Variant Price", "Variant Position", "Variant Inventory Qty",
+          SEO_TITLE_COLUMN, SEO_DESCRIPTION_COLUMN, MOODS_COLUMN, RATING_COLUMN, RATING_COUNT_COLUMN ] +
+        PROPERTIES.values + LIST_PROPERTIES.values
+      )
+    end
+
     def rows
-      @rows ||= begin
-        book = Roo::Spreadsheet.open(@path, extension: File.extname(@path).delete(".").downcase.to_sym)
-        sheet = book.respond_to?(:sheets) && book.sheets.include?("Products") ? book.sheet("Products") : book
-        header, *data = sheet.to_a
-        header = header.map { |h| h.to_s.strip }
-        data.map { |values| header.zip(values.map { |v| cell(v) }).to_h }.reject { |row| row["Handle"].blank? }
+      @rows ||= File.extname(@path).casecmp?(".csv") ? csv_rows : xlsx_rows
+    end
+
+    def csv_rows
+      CSV.foreach(@path, headers: true).filter_map do |record|
+        row = record.to_h.slice(*wanted_columns).transform_values { |v| cell(v) }
+        row if row["Handle"].present?
       end
+    end
+
+    # Streams the sheet row by row instead of loading it all into memory.
+    def xlsx_rows
+      book = Roo::Excelx.new(@path)
+      book.default_sheet = "Products" if book.sheets.include?("Products")
+      keep = nil
+      rows = []
+      book.each_row_streaming(pad_cells: true) do |cells|
+        values = cells.map { |c| c&.value }
+        if keep.nil?
+          keep = values.each_with_index.filter_map { |h, i| [ h.to_s.strip, i ] if wanted_columns.include?(h.to_s.strip) }
+          next
+        end
+        row = keep.to_h { |name, i| [ name, cell(values[i]) ] }
+        rows << row if row["Handle"].present?
+      end
+      rows
+    ensure
+      book&.close
     end
 
     # xlsx gives numbers as floats ("16.0"); keep everything as clean strings.
@@ -253,13 +290,26 @@ module Mood
         io = @image_fetcher.call(row["Image Src"], filename)
         next unless io
 
-        product.images.create!(attachment: { io: io, filename: filename },
+        product.images.create!(attachment: stored_blob(io, filename),
                                alt: row["Image Alt Text"].presence || product.name)
         existing << filename
         @result.images += 1
       rescue StandardError => e
         warn "#{handle}: image #{filename} skipped (#{e.message})"
       end
+    end
+
+    # Uploads the image and marks it as already analyzed, so Active Storage does
+    # not queue a background job that reopens every file just to read its size.
+    # On a 512 MB server those jobs piling up during an import ran out of memory.
+    def stored_blob(io, filename)
+      ActiveStorage::Blob.create_and_upload!(
+        io: io, filename: filename, identify: false,
+        content_type: Marcel::MimeType.for(name: filename),
+        metadata: { "identified" => true, "analyzed" => true }
+      )
+    ensure
+      io.close if io.respond_to?(:close)
     end
 
     def download_image(url, filename)
