@@ -31,7 +31,12 @@
   <body class="<%= body_class %>" id="<%= @body_id || 'default' %>" data-turbo="false"  data-controller="drawer">
     <div class="min-h-screen grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
       <div>
-        <p class="announcement-bar"><%= t("mood.announcement") %></p>
+        <div class="announcement-bar relative">
+          <p><%= t("mood.announcement") %></p>
+          <div class="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 announcement-bar__picker">
+            <%= render "shared/mood/ship_state_picker" %>
+          </div>
+        </div>
         <%= render 'layouts/header', taxons: @taxons, taxon: @taxon %>
       </div>
       <main>

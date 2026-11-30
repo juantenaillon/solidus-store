@@ -21,8 +21,9 @@ module Mood
 
     Tile = Struct.new(:taxon, :label, :product, keyword_init: true)
 
-    def initialize(pricing_options:)
+    def initialize(pricing_options:, ship_state: nil)
       @pricing_options = pricing_options
+      @ship_state = ship_state
     end
 
     def needs(limit: 6)
@@ -39,7 +40,7 @@ module Mood
 
     def bestsellers(limit: 8)
       highlighted("Bestseller", limit).presence ||
-        with_images(Spree::Product.available.order(created_at: :desc)).limit(limit).to_a
+        with_images(StateAvailability.filter(Spree::Product.available.order(created_at: :desc), @ship_state)).limit(limit).to_a
     end
 
     def bundles(limit: 4)
@@ -70,7 +71,7 @@ module Mood
     end
 
     def products_in(taxon)
-      Spree::Product.available.in_taxon(taxon)
+      StateAvailability.filter(Spree::Product.available.in_taxon(taxon), @ship_state)
     end
 
     # Products that have at least one image, with what the cards need preloaded.

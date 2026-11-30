@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_225149) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -364,6 +364,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_225149) do
     t.boolean "frontend_viewable", default: true, null: false
     t.jsonb "customer_metadata", default: {}
     t.jsonb "admin_metadata", default: {}
+    t.date "date_of_birth"
     t.index ["approver_id"], name: "index_spree_orders_on_approver_id"
     t.index ["bill_address_id"], name: "index_spree_orders_on_bill_address_id"
     t.index ["completed_at"], name: "index_spree_orders_on_completed_at"
