@@ -137,7 +137,8 @@ jobs:
       - name: Boot the image like Render does (root-owned disk, fresh database, sample data)
         run: |
           mkdir -p /tmp/render-disk && sudo chown root:root /tmp/render-disk
-          docker run -d --name app --network host \
+          # Same memory limit as Render's 512 MB plan, so out-of-memory kills fail CI.
+          docker run -d --name app --network host --memory 512m --memory-swap 512m \
             -v /tmp/render-disk:/rails/storage \
             -e PORT=3000 \
             -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/solidus_store_production \
@@ -157,6 +158,18 @@ jobs:
           curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -q "Solidus"
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/admin/login
           docker exec app ls -ld /rails/storage
+
+      - name: Load every product image within 512 MB (first view resizes them all)
+        run: |
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/products > products.html
+          grep -oE '/rails/active_storage/[^" ]+' products.html | sed 's/&amp;/\&/g' | sort -u > images.txt
+          echo "Found $(wc -l < images.txt) image URLs"
+          test "$(wc -l < images.txt)" -ge 10
+          xargs -P 4 -I{} curl -fsS -L -o /dev/null -H "X-Forwarded-Proto: https" "http://localhost:3000{}" < images.txt
+          curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/products
+          test "$(docker inspect -f '{{.State.OOMKilled}}' app)" = "false"
+          test "$(docker inspect -f '{{.State.Running}}' app)" = "true"
+          docker stats --no-stream app
 
       - name: Container logs
         if: always()
