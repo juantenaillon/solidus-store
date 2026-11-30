@@ -88,7 +88,7 @@ RSpec.describe "viewing products", type: :system do
     end
 
     it "should be able to visit category Clothing" do
-      click_link "Clothing"
+      within(:css, ".taxonomies") { click_link "Clothing" }
 
       expect(product_names).to contain_exactly(
         "Solidus cap",

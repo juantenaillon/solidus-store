@@ -33,3 +33,23 @@ en:
     announcement: "Free Shipping Over $99 ✦ 100-Day Guarantee"
     tagline: "Weed for every need."
     shop_all: "Shop All"
+    home:
+      subhead: "100% Federally Legal THC from Small U.S. Farms"
+      why_mood: "Why Mood"
+      trust_points:
+        - "Lab tested, with certificates of analysis"
+        - "100-day guarantee"
+        - "Free shipping over $99"
+      shop_by_need: "Shop by need"
+      explore_products: "Explore our products"
+      bestsellers: "Bestsellers"
+      bundles: "Bundles and savings"
+      choose_options: "Choose options"
+      rating: "Rated %{value} out of 5 from %{count} reviews"
+      proof:
+        - value: "150k+"
+          label: "customer reviews"
+        - value: "100 days"
+          label: "satisfaction guarantee"
+        - value: "Small farms"
+          label: "100% federally legal U.S. hemp"

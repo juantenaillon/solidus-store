@@ -11,7 +11,7 @@
         </svg>
       </button>
     </div>
-    <div class="flex items-center gap-x-4 xl:gap-x-8 w-full justify-center lg:justify-start">
+    <div class="flex items-center gap-x-4 xl:gap-x-8 w-full lg:w-auto lg:flex-1 lg:min-w-0 justify-center lg:justify-start">
       <%= link_to root_path, class: 'absolute lg:relative left-1/2 lg:left-0 lg:-translate-x-0 -translate-x-1/2 flex items-center space-x-3' do %>
         <span class="uppercase whitespace-nowrap font-bold tracking-[-0.04em] mb-0 text-black dark:text-sand text-h6 lg:text-h5"><%= Spree::Store.default.name %></span>
       <% end %>
@@ -27,6 +27,7 @@
       %>
       <% navDesktopClasses = '
         lg:relative lg:z-0 lg:h-auto lg:max-h-[70px] lg:transition-none lg:translate-x-0
+        lg:w-auto lg:min-w-0 lg:max-w-none
         lg:flex-row lg:items-center
         dark:lg:text-sand
         lg:p-0'
@@ -44,14 +45,25 @@
           <%= render 'shared/search/search_bar', taxons: taxons, taxon: taxon, :locals => { :additional_classes => 'lg:hidden', search_input_id: 'mobile-search-input-area', results_list_id: 'autocomplete-results-mobile' } %>
         </div>
 
-        <% cache [I18n.locale, categories, taxon] do %>
-          <%= render(TaxonsTreeComponent.new(
-            root_taxon: categories.root,
-            current_taxon: taxon,
-            max_level: 1,
-            item_classes: 'font-sans-md',
-            current_item_classes: 'text-mood-green-600',
-            )) if categories %>
+        <% nav_links = Mood::Storefront.new(pricing_options: current_pricing_options).nav_links %>
+        <% if nav_links.any? %>
+          <ul>
+            <li class="<%= 'current' if current_page?(products_path) %>"><%= link_to t("mood.shop_all"), products_path, class: "font-sans-md whitespace-nowrap" %></li>
+            <% nav_links.each_with_index do |(label, nav_taxon), index| %>
+              <%# Desktop widths below xl only fit the first few links; the drawer shows them all. %>
+              <li class="<%= 'current' if taxon == nav_taxon %> <%= 'lg:hidden 2xl:list-item' if index >= 3 %>"><%= link_to label, nested_taxons_path(nav_taxon.permalink), class: "font-sans-md whitespace-nowrap" %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <% cache [I18n.locale, categories, taxon] do %>
+            <%= render(TaxonsTreeComponent.new(
+              root_taxon: categories.root,
+              current_taxon: taxon,
+              max_level: 1,
+              item_classes: 'font-sans-md',
+              current_item_classes: 'text-mood-green-600',
+              )) if categories %>
+          <% end %>
         <% end %>
 
         <div class="lg:hidden mt-auto">
