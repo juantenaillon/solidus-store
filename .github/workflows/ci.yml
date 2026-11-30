@@ -113,3 +113,51 @@ jobs:
           name: screenshots
           path: tmp/capybara
           if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build production image
+        run: docker build -t solidus-store:ci .
+
+      - name: Boot the image like Render does (root-owned disk, fresh database, sample data)
+        run: |
+          mkdir -p /tmp/render-disk && sudo chown root:root /tmp/render-disk
+          docker run -d --name app --network host \
+            -v /tmp/render-disk:/rails/storage \
+            -e PORT=3000 \
+            -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/solidus_store_production \
+            -e SECRET_KEY_BASE=ci-only-not-a-real-secret-$(openssl rand -hex 16) \
+            -e ADMIN_EMAIL=ci-admin@example.com \
+            -e ADMIN_PASSWORD=ci-$(openssl rand -hex 12) \
+            -e SOLIDUS_SAMPLE_DATA=true \
+            solidus-store:ci
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:3000/up >/dev/null 2>&1 && break
+            sleep 5
+          done
+
+      - name: Smoke test storefront and admin
+        run: |
+          curl -fsS http://localhost:3000/up
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -q "Solidus"
+          curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/admin/login
+          docker exec app ls -ld /rails/storage
+
+      - name: Container logs
+        if: always()
+        run: docker logs app 2>&1 | tail -100

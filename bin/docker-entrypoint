@@ -1,8 +1,21 @@
 #!/bin/bash -e
 
+# Started as root: give the persistent disk to the app user, then re-run this
+# script as that user. Nothing below this block ever runs as root.
+if [ "$(id -u)" = "0" ]; then
+  mkdir -p /rails/storage
+  chown rails:rails /rails/storage
+  exec setpriv --reuid=rails --regid=rails --init-groups "$0" "$@"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+
+  # Staging only: load Solidus sample products the first time the store boots.
+  if [ "${SOLIDUS_SAMPLE_DATA}" == "true" ] && ./bin/rails runner 'exit(Spree::Product.exists? ? 1 : 0)'; then
+    ./bin/rails spree_sample:load
+  fi
 fi
 
 exec "${@}"
