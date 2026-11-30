@@ -46,6 +46,18 @@ RSpec.describe "Admin catalog imports", type: :request do
       expect(response).to redirect_to("/admin/catalog_imports/#{import.id}")
     end
 
+    it "queues one part of the file" do
+      expect { post "/admin/catalog_imports", params: { catalog_import: { file: file, part: "2" } } }
+        .to have_enqueued_job(CatalogImportJob)
+      expect(CatalogImport.last).to have_attributes(part: 2, remove_missing: false)
+    end
+
+    it "won't combine one part with removing missing products" do
+      expect { post "/admin/catalog_imports", params: { catalog_import: { file: file, part: "1", remove_missing: "1" } } }
+        .not_to change(CatalogImport, :count)
+      expect(response.body).to include("only works with the whole file")
+    end
+
     it "rejects files that are not spreadsheets" do
       txt = fixture_file_upload(Rails.root.join("public/robots.txt"), "text/plain")
 

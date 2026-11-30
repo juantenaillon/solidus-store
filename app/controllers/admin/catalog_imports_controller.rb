@@ -16,6 +16,7 @@ module Admin
       @catalog_import = CatalogImport.new(
         file: params.dig(:catalog_import, :file),
         remove_missing: params.dig(:catalog_import, :remove_missing) == "1",
+        part: params.dig(:catalog_import, :part).presence&.to_i,
         user: spree_current_user
       )
       if @catalog_import.save

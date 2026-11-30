@@ -39,9 +39,16 @@ module Mood
     SEO_TITLE_COLUMN = "Metafield: title_tag [string]"
     SEO_DESCRIPTION_COLUMN = "Metafield: description_tag [string]"
 
-    def initialize(path, remove_missing: false, logger: ->(_line) { }, image_fetcher: nil)
+    # part/parts: import only one slice of the products (e.g. part 2 of 4), so a
+    # large catalog can be loaded in several smaller runs on a small server.
+    def initialize(path, remove_missing: false, part: nil, parts: nil, logger: ->(_line) { }, image_fetcher: nil)
+      raise ArgumentError, "remove_missing needs the whole file, not one part" if remove_missing && part
+      raise ArgumentError, "part must be between 1 and #{parts}" if part && !(1..parts.to_i).cover?(part)
+
       @path = path.to_s
       @remove_missing = remove_missing
+      @part = part
+      @parts = parts
       @logger = logger
       @image_fetcher = image_fetcher || method(:download_image)
       @result = Result.new(products_created: 0, products_updated: 0, products_skipped: 0,
@@ -51,14 +58,13 @@ module Mood
     def call
       groups = rows.group_by { |row| row["Handle"] }
       log "Read #{rows.size} rows, #{groups.size} products"
+      importable, skipped = groups.partition { |_handle, product_rows| importable?(product_rows.first) }
+      @result.products_skipped = skipped.size
+      importable = slice_for_part(importable)
       imported = []
 
-      groups.each do |handle, product_rows|
+      importable.each do |handle, product_rows|
         top = product_rows.first
-        unless importable?(top)
-          @result.products_skipped += 1
-          next
-        end
         ActiveRecord::Base.transaction { import_product(handle, top, product_rows) }
         imported << handle
         log "#{imported.size}. #{top["Title"]}"
@@ -140,6 +146,15 @@ module Mood
       value.split(",").map(&:strip).compact_blank
     rescue JSON::ParserError
       []
+    end
+
+    def slice_for_part(importable)
+      return importable unless @part
+
+      size = (importable.size / @parts.to_f).ceil
+      slice = importable.each_slice(size).to_a[@part - 1] || []
+      log "Part #{@part} of #{@parts}: #{slice.size} of #{importable.size} products"
+      slice
     end
 
     # ---- products ---------------------------------------------------------

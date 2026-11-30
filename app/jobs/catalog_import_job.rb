@@ -10,6 +10,8 @@ class CatalogImportJob < ApplicationJob
       result = Mood::MatrixifyImporter.new(
         file.path,
         remove_missing: catalog_import.remove_missing,
+        part: catalog_import.part,
+        parts: CatalogImport::PARTS,
         logger: ->(line) { catalog_import.append_log(line) }
       ).call
       catalog_import.update!(status: "done", stats: result.to_h, finished_at: Time.current)
