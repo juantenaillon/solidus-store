@@ -13,8 +13,7 @@
     </div>
     <div class="flex items-center gap-x-4 xl:gap-x-8 w-full justify-center lg:justify-start">
       <%= link_to root_path, class: 'absolute lg:relative left-1/2 lg:left-0 lg:-translate-x-0 -translate-x-1/2 flex items-center space-x-3' do %>
-        <%= image_tag "logo_small_no_label.svg" %>
-        <span class="uppercase font-sans font-semibold mb-0 dark:text-sand text-body lg:text-body-sm xl:text-body-sm"><%= Spree::Store.default.name %></span>
+        <span class="uppercase whitespace-nowrap font-bold tracking-[-0.04em] mb-0 text-black dark:text-sand text-h6 lg:text-h5"><%= Spree::Store.default.name %></span>
       <% end %>
 
       <% categories = taxonomies.first %>
@@ -51,7 +50,7 @@
             current_taxon: taxon,
             max_level: 1,
             item_classes: 'font-sans-md',
-            current_item_classes: 'text-solidus-red',
+            current_item_classes: 'text-mood-green-600',
             )) if categories %>
         <% end %>
 

@@ -2,11 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mood design tokens. Same names as the variables in the "Mood Design System"
+   Figma file, so Dev Mode and the code agree. */
+:root {
+  --mood-forest-950: #0A180A;
+  --mood-forest-900: #163317;
+  --mood-forest-700: #244D39;
+  --mood-green-600: #006B41;
+  --mood-green-500: #28A325;
+  --mood-cream-50: #FFFCF8;
+  --mood-cream-100: #FEF7EE;
+  --mood-sand-200: #EDE8E1;
+  --mood-sun-400: #FFB900;
+  --mood-ink-900: #1A1410;
+  --mood-red-700: #A11700;
+
+  --color-bg-page: var(--mood-cream-50);
+  --color-bg-surface: var(--mood-sand-200);
+  --color-bg-brand: var(--mood-forest-900);
+  --color-bg-brand-deep: var(--mood-forest-950);
+  --color-bg-promo: var(--mood-sun-400);
+  --color-text-primary: var(--mood-forest-900);
+  --color-text-on-brand: var(--mood-cream-50);
+  --color-text-sale: var(--mood-red-700);
+  --gradient-accent: linear-gradient(90deg, var(--mood-green-500), var(--mood-green-600));
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-pill: 32px;
+}
+
 @layer base {
   html,
   body {
-    @apply box-border max-w-full antialiased scroll-smooth bg-sand;
-    @apply dark:bg-black dark:text-sand;
+    @apply box-border max-w-full antialiased scroll-smooth bg-sand text-black font-sans;
+    @apply dark:bg-forest-950 dark:text-sand;
+  }
+
+  /* Mood headlines: bold with tight tracking */
+  h1, h2, h3, h4 {
+    @apply font-bold tracking-[-0.03em];
   }
 }
 
@@ -26,8 +61,30 @@
     @apply md:grid-cols-12 md:gap-7;
   }
 
+  /* Mood buttons: 44px pills, bold 16px, no uppercase */
+  .button-mood {
+    @apply inline-flex items-center justify-center w-fit min-h-[44px] py-3 px-5 rounded-pill text-body font-bold tracking-[-0.02em] leading-none whitespace-nowrap transition duration-200;
+  }
+
   .button-primary {
-    @apply w-fit py-3 px-7 rounded-full text-body-sm font-sans-md tracking-wider leading-none uppercase whitespace-nowrap transition-colors duration-200 bg-red-500 text-white hover:bg-red-700;
+    @apply button-mood text-sand hover:brightness-110;
+    background-image: var(--gradient-accent);
+  }
+
+  .button-secondary {
+    @apply button-mood bg-sand text-black hover:bg-cream-100;
+  }
+
+  .button-outline {
+    @apply button-mood border-2 border-black text-black bg-transparent hover:bg-black hover:text-sand;
+  }
+
+  .button-primary--full-width {
+    @apply w-full;
+  }
+
+  .announcement-bar {
+    @apply bg-black text-sand text-center text-body-sm font-medium py-2 px-4;
   }
 
   .categories-menu ul {
@@ -128,7 +185,7 @@
 
   .checkout-header__steps > ol > li.current,
   .checkout-header__steps > ol > li.current-first {
-    @apply text-red-500;
+    @apply text-mood-green-600;
   }
 
   /* Badges */
@@ -149,6 +206,11 @@
 }
 
 @layer utilities {
+  /* font-sans-md was a separate "Inter Medium" file; with one variable family it is a weight */
+  .font-sans-md {
+    font-weight: 500;
+  }
+
   .overflow-x-scroll {
     -ms-overflow-style: none;
     scrollbar-width: none;

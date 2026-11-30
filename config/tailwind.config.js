@@ -17,11 +17,13 @@ module.exports = {
       '2xl': '1386px',
       '3xl': '1536px',
     },
+    // Mood brand font is Centra No2 (licensed). DM Sans is the free stand-in,
+    // loaded from Google Fonts in the storefront layout.
     fontFamily: {
-      sans: ['Inter Regular', 'system-ui', 'sans-serif'],
-      'sans-md': ['"Inter Medium"', 'system-ui', 'sans-serif'],
-      serif: ['Source Serif', 'system-ui', 'serif'],
-      'serif-md': ['"Source Serif Medium"', 'system-ui', 'serif'],
+      sans: ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],
+      'sans-md': ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],
+      serif: ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],
+      'serif-md': ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],
     },
     fontSize: {
       h1: ['4rem', '120%'],
@@ -59,30 +61,54 @@ module.exports = {
       backgroundSize: {
         '85': '85%',
       },
+      // Mood palette, sampled from mood.com. Mirrors the "Mood Design System"
+      // Figma file (variables carry the same CSS names as :root in
+      // application.tailwind.css).
       colors: {
-        primary: '#EF3023',
-        black: '#222222',
-        'light-black': '#333333',
-        sand: '#F5F3F0',
+        primary: '#006B41',
+        black: '#163317', // forest/900: Mood's text and brand colour
+        'light-black': '#244D39',
+        sand: '#FFFCF8', // cream/50: page background
+        forest: {
+          700: '#244D39',
+          900: '#163317',
+          950: '#0A180A',
+        },
+        cream: {
+          50: '#FFFCF8',
+          100: '#FEF7EE',
+        },
+        surface: '#EDE8E1', // sand/200: cards and product image wells
+        sun: '#FFB900',
+        ink: '#1A1410',
+        'mood-green': {
+          500: '#28A325',
+          600: '#006B41',
+        },
+        berry: '#C11F50',
         pink: '#F6D7E2',
         seafoam: '#C1E0DE',
         plum: '#3A0E31',
         sky: '#CBDFF1',
         moss: '#2D3925',
-        blue: '#2554B1',
+        blue: '#4571CB',
         midnight: '#163449',
         orange: '#F68050',
-        yellow: '#FDC071',
-        forrest: '#096756',
+        yellow: '#FFB900',
+        forrest: '#006B41',
         dune: '#E6BF9B',
-        'solidus-red': '#EF3023',
+        'solidus-red': '#006B41',
+        // The starter theme uses red-500/700 as its accent colour (links, focus,
+        // selected options). Mood's accent is green, so those shades map to it;
+        // red-600 stays a real red for errors.
         red: {
           100: '#F8D7D4',
           200: '#F1AFA9',
           300: '#EA877E',
-          400: '#E35F53',
-          500: '#DC3728',
-          600: '#B02C20',
+          400: '#28A325',
+          500: '#006B41',
+          600: '#A11700',
+          700: '#244D39',
         },
         gray: {
           primary: '#C7CCC7',
@@ -107,6 +133,9 @@ module.exports = {
         '1_col-3': '32%',
       },
       borderRadius: {
+        chip: '8px',
+        card: '16px',
+        pill: '32px',
         '2xl': '2rem'
       }
     }
