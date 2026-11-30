@@ -1,0 +1,15 @@
+<section class="wrapper pb-12" aria-labelledby="explore-products">
+  <h2 id="explore-products" class="text-h6 md:text-h5 mb-5"><%= t("mood.home.explore_products") %></h2>
+  <ul class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar snap-x pb-2">
+    <% tiles.each do |tile| %>
+      <li class="snap-start shrink-0">
+        <%= link_to nested_taxons_path(tile.taxon.permalink),
+              class: "flex items-center justify-between gap-3 w-40 h-16 pl-5 pr-2 rounded-chip bg-surface/60 shadow-[2px_2px_2px_rgba(0,0,0,0.25)] hover:bg-surface transition-colors" do %>
+          <span class="text-body"><%= tile.label %></span>
+          <% image = tile.product.gallery.images.first %>
+          <%= image_tag image.url(:small), alt: "", loading: "lazy", class: "h-12 w-12 object-contain" if image %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

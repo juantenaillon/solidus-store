@@ -29,7 +29,7 @@
   </head>
 
   <body class="<%= body_class %>" id="<%= @body_id || 'default' %>" data-turbo="false"  data-controller="drawer">
-    <div class="min-h-screen grid grid-rows-[auto_1fr_auto]">
+    <div class="min-h-screen grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
       <div>
         <p class="announcement-bar"><%= t("mood.announcement") %></p>
         <%= render 'layouts/header', taxons: @taxons, taxon: @taxon %>

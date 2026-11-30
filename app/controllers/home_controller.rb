@@ -1,19 +1,16 @@
 # frozen_string_literal: true
 
+# "Shop by need" homepage (direction A): hero, need tiles, format chips,
+# bestsellers with quick add, social proof and bundles.
 class HomeController < StoreController
   helper "spree/products"
   respond_to :html
 
   def index
-    @searcher = build_searcher(params.merge(include_images: true))
-    @products = @searcher.retrieve_products
-
-    # Split products into groups of 3 for the homepage blocks.
-    # You probably want to remove this logic and use your own!
-    homepage_groups = @products.in_groups_of(3, false)
-    @featured_products = homepage_groups[0]
-    @collection_products = homepage_groups[1]
-    @cta_collection_products = homepage_groups[2]
-    @new_arrivals = homepage_groups[3]
+    storefront = Mood::Storefront.new(pricing_options: current_pricing_options)
+    @needs = storefront.needs
+    @categories = storefront.categories
+    @bestsellers = storefront.bestsellers
+    @bundles = storefront.bundles
   end
 end

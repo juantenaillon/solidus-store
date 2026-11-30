@@ -1,0 +1,10 @@
+<section class="bg-black text-sand my-4">
+  <div class="wrapper py-10 md:py-14 grid gap-8 md:grid-cols-3 text-center">
+    <% mood_list("mood.home.proof").each do |item| %>
+      <div>
+        <p class="text-h4 md:text-h3 font-bold tracking-[-0.04em]"><%= item[:value] %></p>
+        <p class="mt-1 text-body-md"><%= item[:label] %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
