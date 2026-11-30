@@ -29,3 +29,7 @@
 
 en:
   hello: "Hello world"
+  mood:
+    announcement: "Free Shipping Over $99 ✦ 100-Day Guarantee"
+    tagline: "Weed for every need."
+    shop_all: "Shop All"
