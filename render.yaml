@@ -1,0 +1,80 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+#
+# staging     deploys automatically after every merge to main, but only once all
+#             GitHub CI checks on that commit have passed. Loads sample products.
+# production  never deploys on its own. Deploy from the Render dashboard
+#             ("Manual Deploy") once staging looks good.
+#
+# ADMIN_EMAIL / ADMIN_PASSWORD are prompted when the Blueprint is first applied
+# and create the first admin user. Solidus refuses default credentials here.
+
+projects:
+  - name: solidus-store
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: solidus-store-staging
+            runtime: docker
+            repo: https://github.com/juantenaillon/solidus-store
+            branch: main
+            region: ohio
+            plan: 0.5c-512mb
+            autoDeployTrigger: checksPass
+            healthCheckPath: /up
+            disk:
+              name: storage
+              mountPath: /rails/storage
+              sizeGB: 1
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: solidus-store-staging-db
+                  property: connectionString
+              - key: SECRET_KEY_BASE
+                generateValue: true
+              - key: ADMIN_EMAIL
+                sync: false
+              - key: ADMIN_PASSWORD
+                sync: false
+              - key: SOLIDUS_SAMPLE_DATA
+                value: "true"
+        databases:
+          - name: solidus-store-staging-db
+            region: ohio
+            plan: 0.1c-256mb
+            postgresMajorVersion: "17"
+            ipAllowList: [] # only reachable from Render services
+
+      - name: production
+        services:
+          - type: web
+            name: solidus-store-production
+            runtime: docker
+            repo: https://github.com/juantenaillon/solidus-store
+            branch: main
+            region: ohio
+            plan: 0.5c-512mb
+            autoDeployTrigger: "off"
+            healthCheckPath: /up
+            disk:
+              name: storage
+              mountPath: /rails/storage
+              sizeGB: 1
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: solidus-store-production-db
+                  property: connectionString
+              - key: SECRET_KEY_BASE
+                generateValue: true
+              - key: ADMIN_EMAIL
+                sync: false
+              - key: ADMIN_PASSWORD
+                sync: false
+        databases:
+          - name: solidus-store-production-db
+            region: ohio
+            plan: 0.1c-256mb
+            postgresMajorVersion: "17"
+            ipAllowList: [] # only reachable from Render services
