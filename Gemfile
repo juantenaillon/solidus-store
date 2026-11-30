@@ -50,6 +50,9 @@ group :development do
 end
 gem "solidus", "~> 4.8"
 
+# Reads Matrixify (Shopify) product exports, .xlsx or .csv
+gem "roo", "~> 4.0"
+
 gem "solidus_auth_devise", "~> 2.6"
 gem "responders"
 gem "solidus_support", ">= 0.12.0"

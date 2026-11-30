@@ -1,0 +1,39 @@
+<% admin_breadcrumb("Import products") %>
+
+<fieldset class="no-border-top">
+  <legend>Upload a Matrixify product export</legend>
+  <p>Export <strong>Products</strong> from Matrixify as .xlsx or .csv. Only <em>Active</em> products are imported.
+     Running the same file again updates products instead of duplicating them.</p>
+
+  <%= form_with model: @catalog_import, url: admin_catalog_imports_path, multipart: true do |f| %>
+    <div class="field">
+      <%= f.label :file, "Export file" %>
+      <%= f.file_field :file, accept: ".xlsx,.csv", required: true %>
+    </div>
+    <div class="field checkbox">
+      <label>
+        <%= f.check_box :remove_missing %>
+        Remove products (and empty categories) that are not in this file
+      </label>
+    </div>
+    <div class="form-buttons">
+      <%= f.submit "Start import", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</fieldset>
+
+<% if @catalog_imports.any? %>
+  <table class="index">
+    <thead><tr><th>Started</th><th>File</th><th>Status</th><th>Result</th></tr></thead>
+    <tbody>
+      <% @catalog_imports.each do |import| %>
+        <tr>
+          <td><%= link_to l(import.created_at, format: :short), admin_catalog_import_path(import) %></td>
+          <td><%= import.file.filename if import.file.attached? %></td>
+          <td><%= import.status %></td>
+          <td><%= import.stats.except("warnings").map { |k, v| "#{k.humanize}: #{v}" }.join(", ") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
