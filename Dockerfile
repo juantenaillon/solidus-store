@@ -27,6 +27,12 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
+# Keep memory under Render's 512 MB plan. Product images are resized on first
+# view; with 3 Puma threads and libvips' default thread pool, a catalog page
+# resizing many images at once was killed for running out of memory.
+ENV RAILS_MAX_THREADS="2" \
+    VIPS_CONCURRENCY="1"
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
