@@ -5,9 +5,9 @@
   <meta http-equiv="refresh" content="5">
 <% end %>
 
-<p><strong>Status:</strong> <%= @catalog_import.status %>
+<p><strong>Status:</strong> <%= @catalog_import.display_status %>
   <% unless @catalog_import.finished? %>(this page refreshes every 5 seconds)<% end %></p>
-<p><strong>File:</strong> <%= @catalog_import.file.filename %></p>
+<p><strong>File:</strong> <%= @catalog_import.file.filename %> (<%= @catalog_import.scope_label %>)</p>
 
 <% stats = @catalog_import.stats.except("warnings") %>
 <% if stats.any? %>

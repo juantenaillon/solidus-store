@@ -10,10 +10,16 @@
       <%= f.label :file, "Export file" %>
       <%= f.file_field :file, accept: ".xlsx,.csv", required: true %>
     </div>
+    <div class="field">
+      <%= f.label :part, "What to import" %>
+      <%= f.select :part,
+            [ [ "Whole file", "" ] ] + (1..CatalogImport::PARTS).map { |n| [ "Part #{n} of #{CatalogImport::PARTS}", n ] } %>
+      <p class="info">On a small server, import a large file in parts: upload the same file once per part, waiting for each to finish.</p>
+    </div>
     <div class="field checkbox">
       <label>
         <%= f.check_box :remove_missing %>
-        Remove products (and empty categories) that are not in this file
+        Remove products (and empty categories) that are not in this file. Whole file only.
       </label>
     </div>
     <div class="form-buttons">
@@ -24,13 +30,14 @@
 
 <% if @catalog_imports.any? %>
   <table class="index">
-    <thead><tr><th>Started</th><th>File</th><th>Status</th><th>Result</th></tr></thead>
+    <thead><tr><th>Started</th><th>File</th><th>Scope</th><th>Status</th><th>Result</th></tr></thead>
     <tbody>
       <% @catalog_imports.each do |import| %>
         <tr>
           <td><%= link_to l(import.created_at, format: :short), admin_catalog_import_path(import) %></td>
           <td><%= import.file.filename if import.file.attached? %></td>
-          <td><%= import.status %></td>
+          <td><%= import.scope_label %></td>
+          <td><%= import.display_status %></td>
           <td><%= import.stats.except("warnings").map { |k, v| "#{k.humanize}: #{v}" }.join(", ") %></td>
         </tr>
       <% end %>

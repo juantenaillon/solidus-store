@@ -13,14 +13,13 @@ RSpec.describe "Admin catalog imports", type: :request do
 
   let(:file) { fixture_file_upload("matrixify_products.csv", "text/csv") }
 
-  def log_in(user)
-    post "/login", params: { spree_user: { email: user.email, password: "secret123" } }
-  end
+  before { create(:store) }
+
 
   context "as a customer" do
-    let(:user) { create(:user, password: "secret123") }
+    let(:user) { create(:user) }
 
-    before { log_in(user) }
+    before { sign_in(user) }
 
     it "cannot see or start imports" do
       get "/admin/catalog_imports"
@@ -32,9 +31,9 @@ RSpec.describe "Admin catalog imports", type: :request do
   end
 
   context "as an admin" do
-    let(:admin) { create(:admin_user, password: "secret123") }
+    let(:admin) { create(:admin_user) }
 
-    before { log_in(admin) }
+    before { sign_in(admin) }
 
     it "uploads the file and queues the import" do
       get "/admin/catalog_imports"
@@ -45,6 +44,18 @@ RSpec.describe "Admin catalog imports", type: :request do
       import = CatalogImport.last
       expect(import).to have_attributes(status: "pending", remove_missing: true, user: admin)
       expect(response).to redirect_to("/admin/catalog_imports/#{import.id}")
+    end
+
+    it "queues one part of the file" do
+      expect { post "/admin/catalog_imports", params: { catalog_import: { file: file, part: "2" } } }
+        .to have_enqueued_job(CatalogImportJob)
+      expect(CatalogImport.last).to have_attributes(part: 2, remove_missing: false)
+    end
+
+    it "won't combine one part with removing missing products" do
+      expect { post "/admin/catalog_imports", params: { catalog_import: { file: file, part: "1", remove_missing: "1" } } }
+        .not_to change(CatalogImport, :count)
+      expect(response.body).to include("only works with the whole file")
     end
 
     it "rejects files that are not spreadsheets" do

@@ -124,6 +124,30 @@ RSpec.describe Mood::MatrixifyImporter do
     expect(Spree::Taxon.where(name: "Clothing")).to be_empty
   end
 
+  describe "importing in parts" do
+    # The fixture has 3 importable products: test-gummies, test-tee, test-bundle.
+    it "imports only that part's slice of the importable products" do
+      first = import(part: 1, parts: 2)
+      expect(Spree::Product.pluck(:slug)).to contain_exactly("test-gummies", "test-tee")
+      expect(first.products_skipped).to eq(2)
+
+      import(part: 2, parts: 2)
+      expect(Spree::Product.pluck(:slug)).to contain_exactly("test-gummies", "test-tee", "test-bundle")
+    end
+
+    it "adds up to the same catalog as one whole-file import" do
+      (1..4).each { |part| import(part: part, parts: 4) }
+
+      expect(Spree::Product.count).to eq(3)
+      expect(Spree::Variant.count).to eq(5)
+      expect(Spree::Image.count).to eq(3)
+    end
+
+    it "refuses to remove missing products when importing one part" do
+      expect { import(part: 1, parts: 4, remove_missing: true) }.to raise_error(ArgumentError, /whole file/)
+    end
+  end
+
   it "only downloads images from Shopify's CDN" do
     importer = described_class.new(path)
 
