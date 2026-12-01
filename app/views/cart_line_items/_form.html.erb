@@ -19,7 +19,11 @@
 
   <%= render 'cart_line_items/product_variants', product: product %>
 
-  <% if product.price_for_options(current_pricing_options) %>
+  <% if !Mood::StateAvailability.allowed?(product, current_ship_state&.abbr) %>
+    <p id="not-available-in-state" class="rounded-card bg-surface p-4 font-medium">
+      <%= t("mood.compliance.not_available_here", state: current_ship_state.name) %>
+    </p>
+  <% elsif product.price_for_options(current_pricing_options) %>
     <%= render 'cart_line_items/product_submit', product: product %>
   <% else %>
     <div id="product-price">

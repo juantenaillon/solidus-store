@@ -1,0 +1,12 @@
+<%# "Deliver to" state picker. Hides products that can't ship to the chosen state. %>
+<% select_id = local_assigns.fetch(:select_id, "ship_state_select") %>
+<%= form_with url: ship_state_path, method: :patch, class: "flex items-center gap-x-1 text-body-sm", data: { turbo: false } do %>
+  <svg class="w-4 h-4 fill-black dark:fill-white shrink-0" aria-hidden="true"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-map-pin-line"></use></svg>
+  <%= label_tag select_id, t("mood.compliance.deliver_to"), class: "sr-only" %>
+  <%= select_tag :state,
+        options_for_select(Mood::StateAvailability.us_states.pluck(:name, :abbr), current_ship_state&.abbr),
+        include_blank: t("mood.compliance.choose_state"), id: select_id,
+        onchange: "this.form.requestSubmit()",
+        class: "bg-transparent border-0 py-0 pl-0 pr-6 text-body-sm font-medium focus:ring-0 cursor-pointer max-w-[9rem]" %>
+  <noscript><%= submit_tag t("mood.compliance.update"), class: "underline" %></noscript>
+<% end %>

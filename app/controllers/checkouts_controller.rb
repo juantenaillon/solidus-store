@@ -9,6 +9,7 @@ class CheckoutsController < CheckoutBaseController
   before_action :ensure_valid_payment
   before_action :check_registration
   before_action :setup_for_current_state
+  before_action :require_age_check, only: :update
 
   # Updates the order and advances to the next state (when possible.)
   def update
@@ -33,6 +34,11 @@ class CheckoutsController < CheckoutBaseController
   end
 
   private
+
+  # Storefront orders must come from a buyer aged 21+ (see Mood::OrderCompliance).
+  def require_age_check
+    @order.require_age_check = Rails.configuration.x.age_check_at_checkout != false
+  end
 
   def update_order
     Spree::OrderUpdateAttributes.new(@order, update_params, request_env: request.headers.env).apply

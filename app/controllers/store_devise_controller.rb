@@ -8,6 +8,8 @@ class StoreDeviseController < ApplicationController
   include Spree::Core::ControllerHelpers::Order
   include Spree::Core::ControllerHelpers::Store
   include Taxonomies
+  include AgeGate
+  include ShipStateSelection
 
   layout "storefront"
 end

@@ -1,6 +1,15 @@
 <% order = form.object %>
 
 <div class="address-step flex flex-col gap-y-6">
+  <fieldset class="address-step__age contents" id="age">
+    <legend class="font-serif text-h5 md:text-h4"><%= t("mood.compliance.date_of_birth") %></legend>
+    <div class="text-input flex flex-col gap-y-1">
+      <%= form.label :date_of_birth, t("mood.compliance.date_of_birth_label") %>
+      <%= form.date_field :date_of_birth, required: Rails.configuration.x.age_check_at_checkout != false, max: 21.years.ago.to_date.iso8601, autocomplete: "bday" %>
+      <p class="text-body-sm text-black/70"><%= t("mood.compliance.date_of_birth_hint") %></p>
+    </div>
+  </fieldset>
+
   <fieldset class="address-step__billing contents" id="billing">
     <legend class="font-serif text-h5 md:text-h4">
       <%= t("spree.billing_address") %>

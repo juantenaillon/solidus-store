@@ -5,7 +5,13 @@ Rails.application.routes.draw do
     resources :catalog_imports, only: %i[index show create]
   end
 
-  mount SolidusAdmin::Engine, at: "/admin", constraints: ->(req) {
+  # 21+ age gate and the visitor's "Deliver to" state
+  resource :age_check, path: "age-check", only: %i[show create] do
+    get :denied
+  end
+  resource :ship_state, only: :update
+
+    mount SolidusAdmin::Engine, at: "/admin", constraints: ->(req) {
     req.cookies["solidus_admin"] != "false" &&
     req.params["solidus_admin"] != "false"
   }

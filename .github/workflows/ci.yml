@@ -155,7 +155,20 @@ jobs:
       - name: Smoke test storefront and admin
         run: |
           curl -fsS http://localhost:3000/up
-          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -q "Solidus"
+          # A first-time visitor gets the 21+ age gate
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/)" = "https://localhost:3000/age-check?return_to=%2F"
+          # Answer "Yes" like a browser: form token + session cookie, then keep the
+          # age cookie for every later curl in this job (via ~/.curlrc). Cookies are
+          # passed by hand because production marks them Secure and this is plain HTTP.
+          H="X-Forwarded-Proto: https"
+          page=$(curl -fsS -D gate.hdr -H "$H" http://localhost:3000/age-check)
+          token=$(echo "$page" | grep -oE 'name="authenticity_token" value="[^"]+"' | head -1 | sed 's/.*value="//;s/"$//')
+          session=$(grep -i '^set-cookie:' gate.hdr | sed -E 's/^[Ss]et-[Cc]ookie: ([^;]+).*/\1/' | tr -d '\r' | paste -sd ';' -)
+          curl -fsS -o /dev/null -D yes.hdr -H "$H" -b "$session" --data-urlencode "authenticity_token=$token" http://localhost:3000/age-check
+          verified=$(grep -i '^set-cookie: age_verified=' yes.hdr | sed -E 's/^[Ss]et-[Cc]ookie: ([^;]+).*/\1/' | tr -d '\r')
+          test -n "$verified"
+          printf 'cookie = "%s"\n' "$verified" > ~/.curlrc
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -q "Weed for every need"
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/admin/login
           docker exec app ls -ld /rails/storage
 

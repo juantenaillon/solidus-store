@@ -4,6 +4,8 @@ class StoreController < Spree::BaseController
   include Spree::Core::ControllerHelpers::Pricing
   include Spree::Core::ControllerHelpers::Order
   include Taxonomies
+  include AgeGate
+  include ShipStateSelection
 
   etag { config_locale }
 
@@ -20,6 +22,12 @@ class StoreController < Spree::BaseController
   end
 
   private
+
+  # Product listings and search hide products that can't ship to the
+  # visitor's chosen state.
+  def build_searcher(params)
+    super(params.merge(ship_state: current_ship_state_abbr))
+  end
 
   def config_locale
     I18n.locale

@@ -5,6 +5,9 @@
 Spree.load_defaults "4.8.1"
 
 Spree.config do |config|
+  # Hides products that can't ship to the visitor's "Deliver to" state
+  config.searcher_class = "Mood::ProductSearch"
+
   # Core:
   # Default currency for new sites
   config.currency = "USD"
