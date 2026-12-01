@@ -172,13 +172,21 @@ jobs:
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/admin/login
           docker exec app ls -ld /rails/storage
 
-      - name: Load every product image within 512 MB (first view resizes them all)
+      - name: Load the homepage, products page and every image on them within 512 MB
         run: |
           curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/products > products.html
-          grep -oE '/rails/active_storage/[^" ]+' products.html | sed 's/&amp;/\&/g' | sort -u > images.txt
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ > home.html
+          grep -ohE '/rails/active_storage/[^" ]+' products.html home.html | sed 's/&amp;/\&/g' | sort -u > images.txt
           echo "Found $(wc -l < images.txt) image URLs"
           test "$(wc -l < images.txt)" -ge 10
-          xargs -P 4 -I{} curl -fsS -L -o /dev/null -H "X-Forwarded-Proto: https" "http://localhost:3000{}" < images.txt
+          # Image URLs redirect to the resized file. The app thinks it is behind
+          # HTTPS (X-Forwarded-Proto), so follow the redirect over plain HTTP.
+          fetch() {
+            loc=$(curl -fsS -o /dev/null -w '%{redirect_url}' -H "X-Forwarded-Proto: https" "http://localhost:3000$1")
+            if [ -n "$loc" ]; then curl -fsS -o /dev/null "${loc/https:/http:}"; fi
+          }
+          export -f fetch
+          xargs -P 4 -I{} bash -c 'fetch "$@"' _ {} < images.txt
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/products
           test "$(docker inspect -f '{{.State.OOMKilled}}' app)" = "false"
           test "$(docker inspect -f '{{.State.Running}}' app)" = "true"
