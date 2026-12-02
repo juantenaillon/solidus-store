@@ -5,7 +5,7 @@
       <li>
         <%= link_to nested_taxons_path(tile.taxon.permalink),
               class: "group relative flex items-end h-36 md:h-48 lg:h-[178px] rounded-card overflow-hidden bg-forest-700 p-4 md:p-6" do %>
-          <% image = tile.product.gallery.images.first %>
+          <% image = tile.image %>
           <% if image %>
             <%= image_tag image.url(:product), alt: "", fetchpriority: "high",
                   class: "absolute right-0 top-0 h-full w-1/2 object-contain p-3 opacity-90 transition-transform duration-300 group-hover:scale-105" %>

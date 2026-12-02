@@ -1,6 +1,7 @@
 <% price = product.price_for_options(current_pricing_options)&.money %>
 <% image = product.gallery.images.first %>
-<% rating = product.property("Rating").to_s.match(/\A([\d.]+) \((\d+)/) %>
+<% rating_value = product.product_properties.find { |pp| pp.property&.name == "Rating" }&.value %>
+<% rating = rating_value.to_s.match(/\A([\d.]+) \((\d+)/) %>
 <li class="flex flex-col gap-3" id="shop-card-<%= product.id %>">
   <%= link_to product_path(product), class: "block aspect-square rounded-card bg-surface overflow-hidden" do %>
     <%= image_tag image.url(:large), alt: image.alt.presence || product.name, loading: "lazy", class: "h-full w-full object-contain p-4" if image %>

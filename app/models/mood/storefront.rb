@@ -4,8 +4,12 @@ module Mood
   # Data for the "shop by need" homepage and the header navigation.
   # Everything is built from the Moods / Categories / Highlights taxonomies the
   # catalog import creates; each section is empty (and hidden) when they don't exist.
+  #
+  # Working out the tiles takes a few dozen queries, so the result (plain IDs and
+  # labels) is cached until the catalog changes, per delivery state. Records are
+  # then loaded back in a handful of batched queries.
   class Storefront
-    # Mood taxon name => [tile headline, order]. Mirrors mood.com's "need" tiles.
+    # Mood taxon name => tile headline, in display order. Mirrors mood.com.
     NEEDS = {
       "Sleepy" => "Better Sleep",
       "Soothing" => "Relief from Aches",
@@ -17,72 +21,157 @@ module Mood
       "Social" => "Be Social",
       "Creative" => "Get Creative"
     }.freeze
+    NEED_COUNT = 6
+    CATEGORY_COUNT = 8
     NAV_CATEGORY_COUNT = 5
+    BESTSELLER_COUNT = 8
+    BUNDLE_COUNT = 4
+    CACHE_FOR = 1.hour
 
-    Tile = Struct.new(:taxon, :label, :product, keyword_init: true)
+    Tile = Struct.new(:taxon, :label, :image, keyword_init: true)
 
     def initialize(pricing_options:, ship_state: nil)
       @pricing_options = pricing_options
-      @ship_state = ship_state
+      @ship_state = ship_state.presence&.upcase
     end
 
-    def needs(limit: 6)
-      moods = taxonomy_children("Moods").index_by(&:name)
-      NEEDS.filter_map { |name, label| tile(moods[name], label) if moods[name] }.first(limit)
+    def needs
+      tiles(:needs)
     end
 
-    def categories(limit: 8)
-      taxonomy_children("Categories")
-        .sort_by { |taxon| -products_in(taxon).count }
-        .filter_map { |taxon| tile(taxon, taxon.name) }
-        .first(limit)
+    def categories
+      tiles(:categories)
     end
 
-    def bestsellers(limit: 8)
-      highlighted("Bestseller", limit).presence ||
-        with_images(StateAvailability.filter(Spree::Product.available.order(created_at: :desc), @ship_state)).limit(limit).to_a
+    def bestsellers
+      products(:bestsellers)
     end
 
-    def bundles(limit: 4)
-      highlighted("Bundle", limit)
+    def bundles
+      products(:bundles)
     end
 
     def nav_links
-      links = categories(limit: NAV_CATEGORY_COUNT).map { |tile| [ tile.label, tile.taxon ] }
-      bundle = highlight_taxon("Bundle")
+      links = tiles(:categories).first(NAV_CATEGORY_COUNT).map { |tile| [ tile.label, tile.taxon ] }
+      bundle = taxa[snapshot[:bundle_taxon_id]]
       links << [ "Bundles", bundle ] if bundle
       links
     end
 
-    private
-
-    def tile(taxon, label)
-      product = with_images(products_in(taxon)).first
-      Tile.new(taxon: taxon, label: label, product: product) if product
+    # Changes whenever products, taxons, properties or images change.
+    def self.catalog_version
+      [ Spree::Product, Spree::Taxon, Spree::ProductProperty, Spree::Asset, Spree::Classification ]
+        .map { |model| model.maximum(:updated_at).to_f }
+        .push(Spree::Product.count)
+        .join("-")
     end
 
-    def highlighted(name, limit)
+    private
+
+    # ---- cached plain data -------------------------------------------------
+
+    def snapshot
+      @snapshot ||= Rails.cache.fetch([ "mood-storefront/v1", self.class.catalog_version, @ship_state ],
+                                      expires_in: CACHE_FOR) { build_snapshot }
+    end
+
+    def build_snapshot
+      moods = taxonomy_children("Moods").index_by(&:name)
+      need_tiles = NEEDS.filter_map { |name, label| tile_data(moods[name], label) if moods[name] }.first(NEED_COUNT)
+
+      category_counts = product_counts(taxonomy_children("Categories"))
+      category_tiles = taxonomy_children("Categories")
+        .sort_by { |taxon| -category_counts.fetch(taxon.id, 0) }
+        .filter_map { |taxon| tile_data(taxon, taxon.name) }
+        .first(CATEGORY_COUNT)
+
+      {
+        needs: need_tiles,
+        categories: category_tiles,
+        bestsellers: highlighted_ids("Bestseller", BESTSELLER_COUNT).presence || newest_ids(BESTSELLER_COUNT),
+        bundles: highlighted_ids("Bundle", BUNDLE_COUNT),
+        bundle_taxon_id: highlight_taxon("Bundle")&.id
+      }
+    end
+
+    def tile_data(taxon, label)
+      image_id = first_image_id(available(Spree::Product.in_taxon(taxon)))
+      { taxon_id: taxon.id, label: label, image_id: image_id } if image_id
+    end
+
+    def highlighted_ids(name, limit)
       taxon = highlight_taxon(name)
-      taxon ? with_images(products_in(taxon)).limit(limit).to_a : []
+      taxon ? with_images(available(Spree::Product.in_taxon(taxon))).limit(limit).pluck(:id) : []
+    end
+
+    def newest_ids(limit)
+      with_images(available(Spree::Product.all)).order(created_at: :desc).limit(limit).pluck(:id)
+    end
+
+    # One query: how many sellable products each taxon has.
+    def product_counts(taxons)
+      return {} if taxons.empty?
+
+      Spree::Classification.where(taxon_id: taxons.map(&:id))
+        .where(product_id: available(Spree::Product.all).select(:id))
+        .group(:taxon_id).count
+    end
+
+    def first_image_id(scope)
+      Spree::Image.where(viewable_type: "Spree::Variant", viewable_id: Spree::Variant.where(product_id: scope.select(:id)).select(:id))
+        .order(:viewable_id, :position).pick(:id)
+    end
+
+    def available(scope)
+      StateAvailability.filter(scope.available, @ship_state)
+    end
+
+    def with_images(scope)
+      scope.where(id: Spree::Product.joins(variants_including_master: :images).select(:id))
     end
 
     def highlight_taxon(name)
       taxonomy_children("Highlights").find { |taxon| taxon.name == name }
     end
 
-    def products_in(taxon)
-      StateAvailability.filter(Spree::Product.available.in_taxon(taxon), @ship_state)
-    end
-
-    # Products that have at least one image, with what the cards need preloaded.
-    def with_images(scope)
-      with_image = Spree::Product.joins(variants_including_master: :images).select(:id)
-      scope.where(id: with_image).includes(:variant_images, master: %i[images prices])
-    end
-
     def taxonomy_children(name)
       @children ||= {}
       @children[name] ||= Spree::Taxonomy.find_by(name: name)&.root&.children.to_a
+    end
+
+    # ---- records, loaded in batches ------------------------------------------
+
+    def tiles(key)
+      @tiles ||= {}
+      @tiles[key] ||= snapshot[key].filter_map do |data|
+        taxon = taxa[data[:taxon_id]]
+        image = images[data[:image_id]]
+        Tile.new(taxon: taxon, label: data[:label], image: image) if taxon && image
+      end
+    end
+
+    def taxa
+      @taxa ||= begin
+        ids = (snapshot[:needs] + snapshot[:categories]).map { |d| d[:taxon_id] } << snapshot[:bundle_taxon_id]
+        Spree::Taxon.where(id: ids.compact).index_by(&:id)
+      end
+    end
+
+    def images
+      @images ||= Spree::Image.where(id: (snapshot[:needs] + snapshot[:categories]).map { |d| d[:image_id] })
+                              .includes(attachment_attachment: :blob).index_by(&:id)
+    end
+
+    def products(key)
+      @products ||= begin
+        ids = (snapshot[:bestsellers] + snapshot[:bundles]).uniq
+        Spree::Product.where(id: ids)
+          .includes(:variants, master: [ :prices, { images: { attachment_attachment: :blob } } ],
+                               variant_images: { attachment_attachment: :blob },
+                               product_properties: :property)
+          .index_by(&:id)
+      end
+      snapshot[key].filter_map { |id| @products[id] }
     end
   end
 end

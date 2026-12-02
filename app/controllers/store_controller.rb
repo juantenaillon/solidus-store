@@ -6,6 +6,7 @@ class StoreController < Spree::BaseController
   include Taxonomies
   include AgeGate
   include ShipStateSelection
+  include StorefrontData
 
   etag { config_locale }
 
