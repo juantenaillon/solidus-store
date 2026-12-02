@@ -10,6 +10,7 @@ class StoreDeviseController < ApplicationController
   include Taxonomies
   include AgeGate
   include ShipStateSelection
+  include StorefrontData
 
   layout "storefront"
 end

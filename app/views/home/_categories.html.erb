@@ -6,7 +6,7 @@
         <%= link_to nested_taxons_path(tile.taxon.permalink),
               class: "flex items-center justify-between gap-3 w-40 h-16 pl-5 pr-2 rounded-chip bg-surface/60 shadow-[2px_2px_2px_rgba(0,0,0,0.25)] hover:bg-surface transition-colors" do %>
           <span class="text-body"><%= tile.label %></span>
-          <% image = tile.product.gallery.images.first %>
+          <% image = tile.image %>
           <%= image_tag image.url(:small), alt: "", loading: "lazy", class: "h-12 w-12 object-contain" if image %>
         <% end %>
       </li>

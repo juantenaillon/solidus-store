@@ -45,7 +45,7 @@
           <%= render 'shared/search/search_bar', taxons: taxons, taxon: taxon, :locals => { :additional_classes => 'lg:hidden', search_input_id: 'mobile-search-input-area', results_list_id: 'autocomplete-results-mobile' } %>
         </div>
 
-        <% nav_links = Mood::Storefront.new(pricing_options: current_pricing_options, ship_state: current_ship_state&.abbr).nav_links %>
+        <% nav_links = mood_storefront.nav_links %>
         <% if nav_links.any? %>
           <ul>
             <li class="<%= 'current' if current_page?(products_path) %>"><%= link_to t("mood.shop_all"), products_path, class: "font-sans-md whitespace-nowrap" %></li>

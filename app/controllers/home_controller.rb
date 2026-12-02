@@ -7,10 +7,9 @@ class HomeController < StoreController
   respond_to :html
 
   def index
-    storefront = Mood::Storefront.new(pricing_options: current_pricing_options, ship_state: current_ship_state_abbr)
-    @needs = storefront.needs
-    @categories = storefront.categories
-    @bestsellers = storefront.bestsellers
-    @bundles = storefront.bundles
+    @needs = mood_storefront.needs
+    @categories = mood_storefront.categories
+    @bestsellers = mood_storefront.bestsellers
+    @bundles = mood_storefront.bundles
   end
 end
