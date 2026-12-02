@@ -46,4 +46,15 @@ RSpec.describe "Deliver-to state", type: :system do
     expect(page).to have_css("#not-available-in-state", text: "Not available in Texas")
     expect(page).not_to have_button("add-to-cart-button")
   end
+
+  it "clears the choice when an unknown state is sent" do
+    visit products_path
+    select "Texas", from: "ship_state_select"
+    within("form:has(#ship_state_select)") { click_button "Set delivery state" }
+
+    page.driver.submit :patch, ship_state_path, { state: "ZZ" }
+    visit products_path
+    expect(page).to have_content("THC Gummies")
+    expect(find("#ship_state_select").value).to eq("") # no state chosen
+  end
 end
