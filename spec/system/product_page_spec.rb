@@ -30,7 +30,7 @@ RSpec.describe "Product page", type: :system do
     expect(page).to have_css("[data-carousel-target=thumb]", count: 3)
   end
 
-  context "with JavaScript", js: true do
+  context "with JavaScript", :subscriptions, js: true do
     # The stepper and carousel buttons are named by aria-label (they show only - + and arrows).
     around do |example|
       previous = Capybara.enable_aria_label
@@ -50,6 +50,8 @@ RSpec.describe "Product page", type: :system do
       expect(page).to have_field("quantity", with: "2")
 
       find(".selection-items", text: "5 ct").click
+      expect(page).to have_css("#cta_price", text: "$96.00") # 2 x $64, 25% off (subscribe is the default)
+      choose "purchase_type_one_time"
       expect(page).to have_css("#cta_price", text: "$128.00") # 2 x $64
 
       click_button "add-to-cart-button"

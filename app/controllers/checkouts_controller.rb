@@ -10,6 +10,7 @@ class CheckoutsController < CheckoutBaseController
   before_action :check_registration
   before_action :setup_for_current_state
   before_action :require_age_check, only: :update
+  before_action :record_auto_renew_consent, only: :update
 
   # Updates the order and advances to the next state (when possible.)
   def update
@@ -34,6 +35,13 @@ class CheckoutsController < CheckoutBaseController
   end
 
   private
+
+  # The confirm step's "renews automatically" checkbox (see Mood::OrderSubscriptions).
+  def record_auto_renew_consent
+    return unless params[:state] == "confirm" && @order.subscription_items?
+
+    @order.auto_renew_consented_at = params[:accept_auto_renewal] == "1" ? Time.current : nil
+  end
 
   # Storefront orders must come from a buyer aged 21+ (see Mood::OrderCompliance).
   def require_age_check
@@ -181,6 +189,12 @@ class CheckoutsController < CheckoutBaseController
 
   # Introduces a registration step whenever the +registration_step+ preference is true.
   def check_registration
+    if @order.subscription_items? && !spree_current_user
+      flash[:notice] = t("mood.subscriptions.need_account")
+      store_location
+      redirect_to new_checkout_session_path
+      return
+    end
     return unless registration_required?
 
     store_location

@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // shows the unit price of the variant you'd get by picking it.
 export default class extends Controller {
   static targets = ["optionType"]
-  static values = { amount: Number, currency: String }
+  static values = { amount: Number, currency: String, discount: Number }
 
   connect() { this.refresh() }
 
@@ -43,8 +43,11 @@ export default class extends Controller {
     const quantity = parseInt(this.element.querySelector("#quantity")?.value, 10) || 1
     if (!target || !amount) return
 
+    // Subscribe & save takes the first-order discount off.
+    const subscribing = this.element.querySelector("input[name='purchase_type'][value='subscription']")?.checked
+    const factor = subscribing ? (100 - this.discountValue) / 100 : 1
     const format = new Intl.NumberFormat("en-US", { style: "currency", currency: this.currencyValue || "USD" })
-    target.textContent = format.format(amount * quantity)
+    target.textContent = format.format(Math.round(amount * factor * quantity * 100) / 100)
   }
 
   currentSelection() {

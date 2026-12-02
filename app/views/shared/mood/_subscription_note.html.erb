@@ -1,0 +1,13 @@
+<%# Under a cart/order line bought as a subscription. %>
+<% if line_item.respond_to?(:subscription?) && (line_item.subscription? || line_item.subscription_discount_percent) %>
+  <p class="text-body-sm" data-subscription-note>
+    <% if line_item.subscription? %>
+      <span class="rounded-pill bg-black text-sand px-2 py-0.5 text-body-xs font-bold mr-1"><%= t("mood.subscriptions.badge") %></span>
+      <%= t("mood.subscriptions.every_weeks", count: line_item.subscription_interval_weeks) %> ·
+    <% else %>
+      <%= t("mood.subscriptions.renewal_line") %> ·
+    <% end %>
+    <%= t("mood.subscriptions.percent_off", percent: line_item.subscription_discount_percent) %>
+    <% if line_item.list_money %><s class="text-black/60 ml-1"><%= line_item.list_money.to_html %></s><% end %>
+  </p>
+<% end %>
