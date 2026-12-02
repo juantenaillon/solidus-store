@@ -1,0 +1,23 @@
+<%= form_with model: Mood::Review.new, scope: :review, url: product_reviews_path(product), method: :post, class: "flex flex-col gap-y-4", id: "new-review" do |f| %>
+  <h3 class="text-body-md font-bold"><%= t("mood.reviews.write") %></h3>
+  <fieldset>
+    <legend class="text-body-sm mb-1"><%= t("mood.reviews.your_rating") %></legend>
+    <div class="flex flex-row-reverse justify-end gap-x-1">
+      <% 5.downto(1) do |n| %>
+        <%= f.radio_button :rating, n, class: "peer sr-only", required: true %>
+        <%= f.label "rating_#{n}", "★", class: "cursor-pointer text-h6 text-black/20 peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-black rounded",
+              title: t("mood.reviews.stars", count: n), "aria-label": t("mood.reviews.stars", count: n) %>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="text-input">
+    <%= f.label :title, t("mood.reviews.headline") %>
+    <%= f.text_field :title, maxlength: 100, required: true %>
+  </div>
+  <div class="text-input">
+    <%= f.label :body, t("mood.reviews.your_review") %>
+    <%= f.text_area :body, rows: 4, minlength: 10, maxlength: 2000, required: true, class: "rounded border border-gray-mid w-full px-4 py-3" %>
+  </div>
+  <p class="text-body-xs text-black/60"><%= t("mood.reviews.guidelines") %></p>
+  <%= f.submit t("mood.reviews.submit"), class: "button-primary" %>
+<% end %>

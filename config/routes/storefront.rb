@@ -30,7 +30,9 @@ end
 
 resource :account, controller: "users"
 
-resources :products, only: [ :index, :show ]
+resources :products, only: [ :index, :show ] do
+  resources :reviews, only: :create
+end
 
 resources :autocomplete_results, only: :index
 

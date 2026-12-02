@@ -20,3 +20,6 @@
     </div>
   </section>
 <% end %>
+
+<%# Outside the cache: the form depends on who is signed in. %>
+<%= render 'reviews', product: @product %>

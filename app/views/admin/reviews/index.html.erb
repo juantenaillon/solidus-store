@@ -1,0 +1,33 @@
+<% admin_breadcrumb("Reviews") %>
+
+<p>
+  <%= link_to "Waiting for approval (#{@pending_count})", admin_reviews_path, class: ("btn btn-primary" if @status == "pending") || "btn" %>
+  <%= link_to "Approved", admin_reviews_path(status: "approved"), class: ("btn btn-primary" if @status == "approved") || "btn" %>
+</p>
+
+<% if @reviews.empty? %>
+  <p><%= @status == "pending" ? "No reviews waiting for approval." : "No approved reviews yet." %></p>
+<% else %>
+  <table class="index">
+    <thead><tr><th>Product</th><th>Stars</th><th>Review</th><th>Customer</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+      <% @reviews.each do |review| %>
+        <tr id="admin-review-<%= review.id %>">
+          <td><%= link_to review.product.name, main_app.product_path(review.product, anchor: "reviews"), target: "_blank", rel: "noopener" %></td>
+          <td><%= review.rating %>/5</td>
+          <td><strong><%= review.title %></strong><br><%= simple_format(review.body) %></td>
+          <td><%= review.user.email %><%= " (verified buyer)" if review.verified_buyer %></td>
+          <td><%= l(review.created_at, format: :short) %></td>
+          <td class="actions">
+            <% if review.approved? %>
+              <%= button_to "Hide", hide_admin_review_path(review), method: :patch, class: "btn" %>
+            <% else %>
+              <%= button_to "Approve", approve_admin_review_path(review), method: :patch, class: "btn btn-primary" %>
+            <% end %>
+            <%= button_to "Delete", admin_review_path(review), method: :delete, class: "btn", form: { data: { turbo_confirm: "Delete this review permanently?" } }, onclick: "return confirm('Delete this review permanently?')" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

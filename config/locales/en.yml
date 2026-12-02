@@ -80,4 +80,30 @@ en:
       next_image: "Next image"
       choose_image: "Choose an image"
       show_image: "Show image %{number}"
+    reviews:
+      title: "Customer reviews"
+      count:
+        one: "%{formatted} review"
+        other: "%{formatted} reviews"
+      summary_label: "Rated %{average} out of 5 from %{count} reviews. Read reviews"
+      based_on:
+        one: "Based on %{formatted} review"
+        other: "Based on %{formatted} reviews"
+      imported_note: "Includes %{count} reviews from mood.com."
+      be_first: "Be the first to review"
+      none_yet: "No reviews on this site yet. Be the first to share how it worked for you."
+      sign_in_to_review: "Sign in to write a review"
+      sign_in_first: "Please sign in to write a review."
+      write: "Write a review"
+      your_rating: "Your rating"
+      headline: "Headline"
+      your_review: "Your review"
+      guidelines: "Reviews are checked before they're published. Please don't include medical claims or personal details."
+      submit: "Submit review"
+      thanks: "Thanks for your review! It will appear once it's been approved."
+      slow_down: "You've sent several reviews in a short time. Please try again later."
+      verified: "Verified buyer"
+      stars:
+        one: "1 star"
+        other: "%{count} stars"
 

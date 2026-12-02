@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_164132) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,6 +86,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_id"
     t.index ["sluggable_type"], name: "index_friendly_id_slugs_on_sluggable_type"
+  end
+
+  create_table "mood_reviews", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "rating", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.boolean "verified_buyer", default: false, null: false
+    t.datetime "approved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id", "approved_at"], name: "index_mood_reviews_on_product_id_and_approved_at"
+    t.index ["product_id"], name: "index_mood_reviews_on_product_id"
+    t.index ["user_id", "product_id"], name: "index_mood_reviews_on_user_id_and_product_id", unique: true
+    t.index ["user_id"], name: "index_mood_reviews_on_user_id"
   end
 
   create_table "spree_addresses", id: :serial, force: :cascade do |t|
@@ -1268,6 +1284,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "mood_reviews", "spree_products", column: "product_id"
+  add_foreign_key "mood_reviews", "spree_users", column: "user_id"
   add_foreign_key "spree_addresses", "spree_countries", column: "country_id", on_delete: :restrict
   add_foreign_key "spree_addresses", "spree_states", column: "state_id", on_delete: :restrict
   add_foreign_key "spree_adjustments", "spree_adjustment_reasons", column: "adjustment_reason_id", on_delete: :restrict

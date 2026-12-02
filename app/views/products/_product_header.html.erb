@@ -2,6 +2,7 @@
   <h1 class="font-serif-md text-h4 lg:text-h3 mt-12 mb-3 lg:mt-3" itemprop="name">
     <%= product.name %>
   </h1>
+  <div class="mb-3"><%= render "products/rating_summary", product: product %></div>
 
   <% if (price = product.price_for_options(current_pricing_options)&.money) %>
     <h2 class="font-sans-md text-body-md" id="product-price">
