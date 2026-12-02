@@ -34,6 +34,13 @@ RSpec.describe "Reviews", type: :request do
       expect(response.body).to include("4.0").and include("1 review")
     end
 
+    it "refuses a second review of the same product" do
+      post product_reviews_path(product), params: params
+      expect { post product_reviews_path(product), params: params }.not_to change(Mood::Review, :count)
+      follow_redirect!
+      expect(response.body).to include("has already reviewed this product")
+    end
+
     it "explains what is wrong with an invalid review" do
       post product_reviews_path(product), params: { review: { rating: 4, title: "", body: "short" } }
       follow_redirect!

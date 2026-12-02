@@ -17,7 +17,17 @@
       <% end %>
 
       <div class="mt-8" id="write-review">
-        <% if spree_current_user %>
+        <% own_review = spree_current_user && Mood::Review.find_by(product: product, user: spree_current_user) %>
+        <% if own_review %>
+          <%# One review per customer per product. %>
+          <p class="rounded-card bg-surface p-4 text-body-sm" id="own-review-status">
+            <% if own_review.approved? %>
+              <%= t("mood.reviews.already_reviewed", date: l(own_review.created_at.to_date, format: :long)) %>
+            <% else %>
+              <%= t("mood.reviews.awaiting_approval") %>
+            <% end %>
+          </p>
+        <% elsif spree_current_user %>
           <%# Collapsed until clicked; opens straight away after signing in. %>
           <details class="group" <%= "open" if params[:review] == "1" %>>
             <summary class="button-outline cursor-pointer list-none [&::-webkit-details-marker]:hidden group-open:mb-6">

@@ -64,4 +64,21 @@ RSpec.describe "Product reviews", type: :system do
     expect(page).to have_content("Two gummies and I was out by ten.")
     within("#rating-summary") { expect(page).to have_content("1,508 reviews") }
   end
+
+  it "doesn't offer a second review to a customer who already reviewed" do
+    user = create(:user, password: "secret123")
+    review = Mood::Review.create!(product: product, user: user, rating: 4, title: "Good", body: "Worked well for me.")
+    visit login_path
+    fill_in "spree_user_email", with: user.email
+    fill_in "spree_user_password", with: "secret123"
+    click_button "Login"
+
+    visit product_path(product)
+    expect(page).to have_css("#own-review-status", text: "once it's been approved")
+    expect(page).not_to have_css("#new-review")
+
+    review.approve!
+    visit product_path(product)
+    expect(page).to have_css("#own-review-status", text: "You reviewed this product on")
+  end
 end

@@ -94,6 +94,8 @@ en:
       none_yet: "No reviews on this site yet. Be the first to share how it worked for you."
       sign_in_to_review: "Sign in to write a review"
       sign_in_hint: "You'll be asked to sign in first."
+      already_reviewed: "You reviewed this product on %{date}. Thanks for sharing!"
+      awaiting_approval: "Thanks for your review! It will appear here once it's been approved."
       sign_in_first: "Sign in to write a review. You'll come straight back to the product."
       write: "Write a review"
       your_rating: "Your rating"
