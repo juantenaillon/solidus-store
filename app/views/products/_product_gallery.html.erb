@@ -1,0 +1,46 @@
+<%
+  images = product.gallery.images.to_a
+  master_id = product.master.id
+%>
+
+<div class="col-span-full" data-controller="carousel" data-action="keydown->carousel#keydown" tabindex="0"
+     role="region" aria-roledescription="carousel" aria-label="<%= t("mood.pdp.product_images", name: product.name) %>">
+  <div class="relative">
+    <ul class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-card bg-surface aspect-square"
+        data-carousel-target="track" data-action="scroll->carousel#scrolled">
+      <% if images.empty? %>
+        <li class="w-full shrink-0 snap-center flex items-center justify-center"><%= render ImageComponent.new(image: nil, size: :product) %></li>
+      <% end %>
+      <% images.each_with_index do |image, i| %>
+        <li class="w-full shrink-0 snap-center flex items-center justify-center p-6"
+            data-carousel-target="slide" data-variant-id="<%= image.viewable_id unless image.viewable_id == master_id %>"
+            aria-roledescription="slide" aria-label="<%= i + 1 %> / <%= images.size %>">
+          <%= image_tag image.url(:large), alt: image.alt.presence || product.name, class: "max-h-full max-w-full object-contain",
+                loading: i.zero? ? "eager" : "lazy", itemprop: ("image" if i.zero?) %>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if images.size > 1 %>
+      <button type="button" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-sand/90 text-h6 font-bold shadow disabled:opacity-0 transition-opacity"
+              data-carousel-target="prev" data-action="carousel#prev" aria-label="<%= t("mood.pdp.previous_image") %>">&lsaquo;</button>
+      <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-sand/90 text-h6 font-bold shadow disabled:opacity-0 transition-opacity"
+              data-carousel-target="next" data-action="carousel#next" aria-label="<%= t("mood.pdp.next_image") %>">&rsaquo;</button>
+      <p class="absolute bottom-3 right-3 rounded-pill bg-sand/90 px-3 py-1 text-body-xs font-bold" data-carousel-target="status" aria-live="polite"></p>
+    <% end %>
+  </div>
+
+  <% if images.size > 1 %>
+    <ul class="mt-3 flex gap-2 overflow-x-auto no-scrollbar" aria-label="<%= t("mood.pdp.choose_image") %>">
+      <% images.each_with_index do |image, i| %>
+        <li class="shrink-0">
+          <button type="button" class="block w-16 h-16 md:w-20 md:h-20 rounded-chip bg-surface p-1 border-2 border-transparent aria-[current=true]:border-black"
+                  data-carousel-target="thumb" data-action="carousel#select" data-index="<%= i %>"
+                  aria-label="<%= t("mood.pdp.show_image", number: i + 1) %>">
+            <%= image_tag image.url(:small), alt: "", class: "w-full h-full object-contain", loading: "lazy" %>
+          </button>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

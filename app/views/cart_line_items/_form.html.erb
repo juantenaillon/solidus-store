@@ -6,7 +6,12 @@
   }
 %>
 
-<%= form_for :order, url: cart_line_items_path, html: schema_properties do |f| %>
+<%= form_for :order, url: cart_line_items_path, html: schema_properties.merge(data: {
+      controller: "pdp-options",
+      action: "change->pdp-options#refresh click->pdp-options#refresh",
+      pdp_options_amount_value: product.price_for_options(current_pricing_options)&.amount,
+      pdp_options_currency_value: current_pricing_options.currency
+    }) do |f| %>
   <% if product_variants_with_options(product).any? %>
     <div class="variant-container">
       <% sorted_option_types(product).each_with_index do |option_type, i| %>

@@ -72,4 +72,12 @@ en:
       deliver_to: "Deliver to"
       choose_state: "Deliver to: any state"
       update: "Set delivery state"
+    pdp:
+      decrease_quantity: "Decrease quantity"
+      increase_quantity: "Increase quantity"
+      product_images: "%{name} images"
+      previous_image: "Previous image"
+      next_image: "Next image"
+      choose_image: "Choose an image"
+      show_image: "Show image %{number}"
 
