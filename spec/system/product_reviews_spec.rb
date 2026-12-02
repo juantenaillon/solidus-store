@@ -21,8 +21,24 @@ RSpec.describe "Product reviews", type: :system do
     within("#reviews") do
       expect(page).to have_content("Based on 1,507 reviews")
       expect(page).to have_content("Includes 1,507 reviews from mood.com.")
-      expect(page).to have_link("Sign in to write a review")
+      expect(page).to have_link("Write a review")
+      expect(page).not_to have_css("#new-review")
     end
+  end
+
+  it "sends signed-out visitors to sign in, then straight back to the open review form" do
+    user = create(:user, password: "secret123")
+    visit product_path(product)
+    click_link "Write a review"
+
+    expect(page).to have_current_path(login_path)
+    expect(page).to have_content("Sign in to write a review")
+    fill_in "spree_user_email", with: user.email
+    fill_in "spree_user_password", with: "secret123"
+    click_button "Login"
+
+    expect(page).to have_current_path(product_path(product, review: 1))
+    expect(page).to have_css("details[open] #new-review")
   end
 
   it "lets a signed-in customer write a review, shown once approved" do
@@ -33,6 +49,7 @@ RSpec.describe "Product reviews", type: :system do
     click_button "Login"
 
     visit product_path(product)
+    find("#write-review summary", text: "Write a review").click
     within("#new-review") do
       choose "review_rating_5"
       fill_in "Headline", with: "Best sleep in years"

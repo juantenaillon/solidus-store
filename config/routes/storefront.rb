@@ -40,7 +40,7 @@ scope :account, as: :account do
 end
 
 resources :products, only: [ :index, :show ] do
-  resources :reviews, only: :create
+  resources :reviews, only: %i[new create]
 end
 
 resources :autocomplete_results, only: :index

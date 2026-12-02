@@ -6,6 +6,18 @@ class ReviewsController < StoreController
   rate_limit to: 5, within: 1.hour, only: :create,
              with: -> { redirect_to product_path(@product, anchor: "reviews"), alert: t("mood.reviews.slow_down") }
 
+  # "Write a review": signed-out visitors sign in first, then come straight
+  # back to this product with the review form open.
+  def new
+    destination = product_path(@product, review: 1, anchor: "write-review")
+    if spree_current_user
+      redirect_to destination
+    else
+      session["spree_user_return_to"] = destination
+      redirect_to login_path, notice: t("mood.reviews.sign_in_first")
+    end
+  end
+
   def create
     unless spree_current_user
       redirect_to login_path, alert: t("mood.reviews.sign_in_first")
