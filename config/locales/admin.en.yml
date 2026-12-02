@@ -1,0 +1,12 @@
+en:
+  solidus_admin:
+    menu_item:
+      reviews: "Reviews"
+      subscriptions: "Subscriptions"
+      catalog_imports: "Import products"
+  spree:
+    admin:
+      tab:
+        reviews: "Reviews"
+        subscriptions: "Subscriptions"
+        catalog_imports: "Import products"
