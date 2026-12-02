@@ -1,7 +1,7 @@
 <%# Subscribe & save (default, every 4 weeks) or one-time purchase. %>
 <% first = Mood::Subscription::FIRST_ORDER_DISCOUNT %>
 <% renewal = Mood::Subscription::RENEWAL_DISCOUNT %>
-<fieldset class="flex flex-col gap-y-3" id="purchase-options">
+<fieldset class="flex flex-col gap-y-3 mb-8" id="purchase-options">
   <legend class="mb-3 font-bold"><%= t("mood.subscriptions.how_to_buy") %></legend>
 
   <label class="flex gap-x-3 rounded-card border-2 border-surface p-4 cursor-pointer has-[:checked]:border-black has-[:checked]:bg-sand">

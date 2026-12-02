@@ -6,7 +6,8 @@
   cta_tertiary_class = 'button-outline'
   
   type = type.presence ? type : 'primary'
-  cta_class = "#{base_class} #{type == 'primary' && cta_primary_class} #{type == 'secondary' && cta_secondary_class} #{type == 'tertiary' && cta_tertiary_class} #{defined?(additional_classes) ? additional_classes : ''}"
+  type_class = { "primary" => cta_primary_class, "secondary" => cta_secondary_class, "tertiary" => cta_tertiary_class }[type.to_s]
+  cta_class = [ base_class, type_class, (additional_classes if defined?(additional_classes)) ].compact_blank.join(" ")
 %>
 
 <% if defined?(url) && url != nil %>
