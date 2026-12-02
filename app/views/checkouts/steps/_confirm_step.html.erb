@@ -14,6 +14,20 @@
         <%= check_box_tag :accept_terms_and_conditions, 'accepted', false %>
         <%= t('spree.agree_to_terms_of_service') %>
       <% end %>
+
+      <% if @order.subscription_items? %>
+        <% weeks = @order.line_items.select(&:subscription?).map(&:subscription_interval_weeks).uniq.sort %>
+        <div class="mt-6 rounded-card bg-surface p-4" id="auto-renewal-terms">
+          <p class="font-bold"><%= t("mood.subscriptions.renewal_terms_title") %></p>
+          <p class="mt-1 text-body-sm"><%= t("mood.subscriptions.renewal_terms",
+                weeks: weeks.map { |w| t("mood.subscriptions.every_weeks", count: w).downcase }.to_sentence(two_words_connector: " or "),
+                renewal: Mood::Subscription::RENEWAL_DISCOUNT) %></p>
+          <%= label_tag :accept_auto_renewal, class: "checkbox-input mt-3 font-medium" do %>
+            <%= check_box_tag :accept_auto_renewal, "1", false, required: true %>
+            <%= t("mood.subscriptions.accept_renewal") %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   </div>
 

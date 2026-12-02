@@ -1,0 +1,48 @@
+<% content_for(:title) { t("mood.subscriptions.mine") } %>
+<div class="wrapper grid-container py-10">
+  <%= render "users/users_menu" %>
+  <section class="col-span-full md:col-span-10">
+    <h1 class="text-h4 mb-6"><%= t("mood.subscriptions.mine") %></h1>
+
+    <% if @subscriptions.empty? %>
+      <p><%= t("mood.subscriptions.none") %> <%= link_to t("mood.shop_all"), products_path, class: "underline font-bold" %></p>
+    <% else %>
+      <ul class="flex flex-col gap-y-4">
+        <% @subscriptions.each do |subscription| %>
+          <li class="rounded-card bg-surface p-5 flex flex-col gap-y-3 md:flex-row md:items-center md:justify-between" id="subscription-<%= subscription.id %>">
+            <div>
+              <p class="font-bold text-body-md"><%= link_to subscription.product.name, product_path(subscription.product) %></p>
+              <p class="text-body-sm"><%= subscription.variant.options_text.presence %> · <%= t("mood.subscriptions.qty", count: subscription.quantity) %></p>
+              <% if subscription.cancelled? %>
+                <p class="text-body-sm mt-1"><%= t("mood.subscriptions.cancelled_on", date: l(subscription.cancelled_at.to_date, format: :long)) %></p>
+              <% elsif subscription.status == "paused" %>
+                <p class="text-body-sm mt-1 font-medium"><%= t("mood.subscriptions.paused_payment") %></p>
+              <% else %>
+                <p class="text-body-sm mt-1"><%= t("mood.subscriptions.next_on", date: l(subscription.next_order_on, format: :long),
+                      price: Spree::Money.new(subscription.renewal_price.to_d * subscription.quantity, currency: current_pricing_options.currency)) %></p>
+              <% end %>
+            </div>
+
+            <% unless subscription.cancelled? %>
+              <div class="flex flex-wrap items-center gap-2">
+                <%= form_with url: account_subscription_path(subscription), method: :patch, class: "flex items-center gap-x-2" do %>
+                  <%= label_tag "interval_#{subscription.id}", t("mood.subscriptions.deliver"), class: "sr-only" %>
+                  <%= select_tag :interval_weeks, options_for_select(Mood::Subscription::INTERVALS.map { |w| [ t("mood.subscriptions.every_weeks", count: w), w ] }, subscription.interval_weeks),
+                        id: "interval_#{subscription.id}", class: "rounded border-gray-mid py-1 pl-2 pr-8 text-body-sm" %>
+                  <%= submit_tag t("mood.subscriptions.save"), class: "button-outline !min-h-[36px] !py-1" %>
+                <% end %>
+                <% if subscription.status == "paused" %>
+                  <%= button_to t("mood.subscriptions.resume"), resume_account_subscription_path(subscription), method: :patch, class: "button-outline !min-h-[36px] !py-1" %>
+                <% else %>
+                  <%= button_to t("mood.subscriptions.skip"), skip_account_subscription_path(subscription), method: :patch, class: "button-outline !min-h-[36px] !py-1" %>
+                <% end %>
+                <%= button_to t("mood.subscriptions.cancel"), cancel_account_subscription_path(subscription), method: :patch,
+                      class: "underline text-body-sm px-2", form: { onsubmit: "return confirm('#{j t("mood.subscriptions.cancel_confirm")}')" } %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

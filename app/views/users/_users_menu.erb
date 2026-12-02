@@ -5,6 +5,9 @@
         <%= link_to I18n.t('spree.my_orders'), account_path, class: "transition-all duration-300 text-black hover:!text-red-500 dark:text-sand underline" %>
       </li>
       <li class="flex-none py-4 md:py-0">
+        <%= link_to I18n.t('mood.subscriptions.mine'), account_subscriptions_path, class: "transition-all duration-300 text-black hover:!text-red-500 dark:text-sand underline" %>
+      </li>
+      <li class="flex-none py-4 md:py-0">
         <%= link_to I18n.t('spree.edit'), edit_account_path, class:"transition-all duration-300 text-black hover:!text-red-500 dark:text-sand underline" %>
       </li>
     </ul>

@@ -29,8 +29,19 @@ devise_scope :spree_user do
 end
 
 resource :account, controller: "users"
+scope :account, as: :account do
+  resources :subscriptions, only: %i[index update] do
+    member do
+      patch :skip
+      patch :cancel
+      patch :resume
+    end
+  end
+end
 
-resources :products, only: [ :index, :show ]
+resources :products, only: [ :index, :show ] do
+  resources :reviews, only: :create
+end
 
 resources :autocomplete_results, only: :index
 

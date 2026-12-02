@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_164640) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,6 +86,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_id"
     t.index ["sluggable_type"], name: "index_friendly_id_slugs_on_sluggable_type"
+  end
+
+  create_table "mood_reviews", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "rating", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.boolean "verified_buyer", default: false, null: false
+    t.datetime "approved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id", "approved_at"], name: "index_mood_reviews_on_product_id_and_approved_at"
+    t.index ["product_id"], name: "index_mood_reviews_on_product_id"
+    t.index ["user_id", "product_id"], name: "index_mood_reviews_on_user_id_and_product_id", unique: true
+    t.index ["user_id"], name: "index_mood_reviews_on_user_id"
+  end
+
+  create_table "mood_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "variant_id", null: false
+    t.bigint "original_order_id", null: false
+    t.bigint "ship_address_id"
+    t.bigint "bill_address_id"
+    t.integer "quantity", default: 1, null: false
+    t.integer "interval_weeks", null: false
+    t.string "status", default: "active", null: false
+    t.date "next_order_on", null: false
+    t.integer "renewals_count", default: 0, null: false
+    t.integer "failed_attempts", default: 0, null: false
+    t.text "last_error"
+    t.datetime "last_renewed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bill_address_id"], name: "index_mood_subscriptions_on_bill_address_id"
+    t.index ["original_order_id"], name: "index_mood_subscriptions_on_original_order_id"
+    t.index ["ship_address_id"], name: "index_mood_subscriptions_on_ship_address_id"
+    t.index ["status", "next_order_on"], name: "index_mood_subscriptions_on_status_and_next_order_on"
+    t.index ["user_id"], name: "index_mood_subscriptions_on_user_id"
+    t.index ["variant_id"], name: "index_mood_subscriptions_on_variant_id"
   end
 
   create_table "spree_addresses", id: :serial, force: :cascade do |t|
@@ -272,6 +313,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
     t.decimal "included_tax_total", precision: 10, scale: 2, default: "0.0", null: false
     t.jsonb "customer_metadata", default: {}
     t.jsonb "admin_metadata", default: {}
+    t.integer "subscription_interval_weeks"
+    t.integer "subscription_discount_percent"
+    t.decimal "list_price", precision: 10, scale: 2
     t.index ["order_id"], name: "index_spree_line_items_on_order_id"
     t.index ["variant_id"], name: "index_spree_line_items_on_variant_id"
   end
@@ -365,11 +409,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
     t.jsonb "customer_metadata", default: {}
     t.jsonb "admin_metadata", default: {}
     t.date "date_of_birth"
+    t.bigint "mood_subscription_id"
+    t.datetime "auto_renew_consented_at"
     t.index ["approver_id"], name: "index_spree_orders_on_approver_id"
     t.index ["bill_address_id"], name: "index_spree_orders_on_bill_address_id"
     t.index ["completed_at"], name: "index_spree_orders_on_completed_at"
     t.index ["created_by_id"], name: "index_spree_orders_on_created_by_id"
     t.index ["guest_token"], name: "index_spree_orders_on_guest_token"
+    t.index ["mood_subscription_id"], name: "index_spree_orders_on_mood_subscription_id"
     t.index ["number"], name: "index_spree_orders_on_number"
     t.index ["ship_address_id"], name: "index_spree_orders_on_ship_address_id"
     t.index ["user_id", "created_by_id"], name: "index_spree_orders_on_user_id_and_created_by_id"
@@ -1268,10 +1315,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_234223) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "mood_reviews", "spree_products", column: "product_id"
+  add_foreign_key "mood_reviews", "spree_users", column: "user_id"
+  add_foreign_key "mood_subscriptions", "spree_addresses", column: "bill_address_id"
+  add_foreign_key "mood_subscriptions", "spree_addresses", column: "ship_address_id"
+  add_foreign_key "mood_subscriptions", "spree_orders", column: "original_order_id"
+  add_foreign_key "mood_subscriptions", "spree_users", column: "user_id"
+  add_foreign_key "mood_subscriptions", "spree_variants", column: "variant_id"
   add_foreign_key "spree_addresses", "spree_countries", column: "country_id", on_delete: :restrict
   add_foreign_key "spree_addresses", "spree_states", column: "state_id", on_delete: :restrict
   add_foreign_key "spree_adjustments", "spree_adjustment_reasons", column: "adjustment_reason_id", on_delete: :restrict
   add_foreign_key "spree_customer_returns", "spree_stock_locations", column: "stock_location_id", on_delete: :restrict
+  add_foreign_key "spree_orders", "mood_subscriptions"
   add_foreign_key "spree_orders_promotions", "spree_orders", column: "order_id", on_delete: :cascade, validate: false
   add_foreign_key "spree_prices", "spree_countries", column: "country_iso", primary_key: "iso", on_delete: :restrict
   add_foreign_key "spree_product_option_types", "spree_option_types", column: "option_type_id"

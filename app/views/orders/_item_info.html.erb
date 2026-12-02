@@ -14,6 +14,8 @@
     <%= link_to line_item.name, product_path(variant.product) %>
   </h3>
 
+  <%= render "shared/mood/subscription_note", line_item: line_item %>
+
   <% if defined?(line_item.single_money) %>
     <p class="font-sans-md text-body-sm">
       <%= line_item.single_money.to_html %>

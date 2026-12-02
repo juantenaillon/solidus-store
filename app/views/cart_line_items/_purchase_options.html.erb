@@ -1,0 +1,28 @@
+<%# Subscribe & save (default, every 4 weeks) or one-time purchase. %>
+<% first = Mood::Subscription::FIRST_ORDER_DISCOUNT %>
+<% renewal = Mood::Subscription::RENEWAL_DISCOUNT %>
+<fieldset class="flex flex-col gap-y-3 mb-8" id="purchase-options">
+  <legend class="mb-3 font-bold"><%= t("mood.subscriptions.how_to_buy") %></legend>
+
+  <label class="flex gap-x-3 rounded-card border-2 border-surface p-4 cursor-pointer has-[:checked]:border-black has-[:checked]:bg-sand">
+    <%= radio_button_tag :purchase_type, "subscription", true, class: "mt-1 accent-black", data: { action: "change->pdp-options#refresh" } %>
+    <span class="flex-1">
+      <span class="flex items-center justify-between gap-x-2">
+        <span class="font-bold"><%= t("mood.subscriptions.subscribe_save", percent: first) %></span>
+        <span class="rounded-pill bg-black text-sand px-2 py-0.5 text-body-xs font-bold"><%= t("mood.subscriptions.recommended") %></span>
+      </span>
+      <span class="block text-body-sm mt-1"><%= t("mood.subscriptions.terms_short", first: first, renewal: renewal) %></span>
+      <span class="mt-3 flex items-center gap-x-2 text-body-sm">
+        <%= label_tag :subscription_interval_weeks, t("mood.subscriptions.deliver"), class: "font-medium" %>
+        <%= select_tag :subscription_interval_weeks,
+              options_for_select(Mood::Subscription::INTERVALS.map { |w| [ t("mood.subscriptions.every_weeks", count: w), w ] }, Mood::Subscription::DEFAULT_INTERVAL),
+              class: "rounded border-gray-mid py-1 pl-2 pr-8 text-body-sm" %>
+      </span>
+    </span>
+  </label>
+
+  <label class="flex gap-x-3 rounded-card border-2 border-surface p-4 cursor-pointer has-[:checked]:border-black has-[:checked]:bg-sand">
+    <%= radio_button_tag :purchase_type, "one_time", false, class: "mt-1 accent-black", data: { action: "change->pdp-options#refresh" } %>
+    <span class="font-bold"><%= t("mood.subscriptions.one_time") %></span>
+  </label>
+</fieldset>

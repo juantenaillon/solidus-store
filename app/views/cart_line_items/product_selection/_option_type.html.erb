@@ -1,21 +1,19 @@
 <%
-  classes = {
-    "color" => "flex items-center justify-center rounded-full cursor-pointer w-8 h-8 border border-gray-50 transition-colors duration-150 [&>span]:hidden hover:border-gray-300 peer-checked:outline peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-red-500",
-    "size" => "flex items-center justify-center rounded border-2 border-gray-50 bg-gray-50 py-3 px-6 cursor-pointer font-sans-md text-body text-black hover:bg-white transition-colors duration-150 peer-checked:border-red-500 peer-checked:bg-white"
-  }
+  unit = amount_unit(option_type)
+  values = option_values(product: product, option_type: option_type)
+  swatch = option_type.presentation.downcase == "color"
 %>
 
-<div class="modules_product-display-page_product-selection">
+<div class="modules_product-display-page_product-selection" data-pdp-options-target="optionType" data-unit="<%= unit %>">
   <div class="optionType<%= option_type.presentation %>">
-    <div class="mb-3 font-sans-md"><%= option_type.presentation %>:
-      <span class="selected-value" id='<%= "selected-#{option_type.name}" %>'>
-        <%= option_values(product: product, option_type: option_type).first&.presentation %>
-      </span>
+    <div class="mb-3 font-bold"><%= option_type.presentation %>:
+      <span class="selected-value font-normal" id='<%= "selected-#{option_type.name}" %>'><%= values.first&.presentation %></span>
     </div>
 
-    <div class="flex items-center gap-x-3">
-      <% option_values(product: product, option_type: option_type).each_with_index do |option_value, i| %>
-        <label class="mb-0 selection-items">
+    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+      <% values.each_with_index do |option_value, i| %>
+        <% variant = variant_for_option_value(product, option_value) %>
+        <label class="mb-0 selection-items cursor-pointer">
           <%= tag(
             :input,
             class: "peer absolute opacity-0 h-0 w-0",
@@ -23,12 +21,18 @@
             value: option_value.id,
             checked: i.zero?,
             name: "#{option_type.name}",
-            "data-action": "clickOnSelection",
+            "data-action": "clickOnSelection change->pdp-options#refresh",
             "data-presentation": option_value.presentation,
             "data-option-index": index
           ) %>
-          <span class='<%= "#{classes[option_type.presentation.downcase]}" %> <%= "selected-#{option_value.name.downcase}" %>' style='<%= option_type.presentation.downcase == 'color' && "background-color: #{option_value.name.downcase}" %>'>
-            <span class="value"><%= option_value.presentation %></span>
+          <span class="flex flex-col items-center justify-center min-h-[64px] rounded-chip border-2 border-surface bg-surface px-2 py-2 text-center transition-colors duration-150 hover:border-black/30 peer-checked:border-black peer-checked:bg-sand peer-focus-visible:ring-2 peer-focus-visible:ring-black selected-<%= option_value.name.downcase %>">
+            <% if swatch %>
+              <span class="w-6 h-6 rounded-full border border-black/10 mb-1" style="background-color: <%= option_value.name.downcase %>"></span>
+            <% end %>
+            <span class="value font-bold text-body"><%= option_value.presentation %><%= " #{unit}" if unit && !option_value.presentation.match?(/[a-z]/i) %></span>
+            <% if unit %>
+              <em class="text-body-xs text-black/70 italic" data-unit-price-for="<%= option_value.id %>"><%= unit_price_label(variant) if variant %></em>
+            <% end %>
           </span>
         </label>
       <% end %>

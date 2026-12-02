@@ -1,0 +1,26 @@
+<% admin_breadcrumb("Subscriptions") %>
+
+<p>
+  <%= @due_count %> due today or earlier.
+  <%= button_to "Run due renewals now", run_due_admin_subscriptions_path, method: :post, class: "btn btn-primary", form: { style: "display:inline" } %>
+  Renewals also run automatically every hour.
+</p>
+
+<table class="index">
+  <thead><tr><th>Customer</th><th>Product</th><th>Qty</th><th>Every</th><th>Status</th><th>Next order</th><th>Renewals</th><th>Last problem</th><th></th></tr></thead>
+  <tbody>
+    <% @subscriptions.each do |s| %>
+      <tr id="admin-subscription-<%= s.id %>">
+        <td><%= s.user.email %></td>
+        <td><%= s.variant.product.name %> <%= s.variant.options_text %></td>
+        <td><%= s.quantity %></td>
+        <td><%= s.interval_weeks %> weeks</td>
+        <td><%= s.status %></td>
+        <td><%= s.next_order_on %></td>
+        <td><%= s.renewals_count %></td>
+        <td><%= s.last_error %></td>
+        <td><%= button_to "Renew now", renew_admin_subscription_path(s), method: :post, class: "btn" if s.status == "active" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

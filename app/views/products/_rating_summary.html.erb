@@ -1,0 +1,13 @@
+<%# Stars + "4.6 · 1,507 reviews", linking to the reviews section. %>
+<% rating = Mood::ProductRating.new(product) %>
+<% if rating.any? %>
+  <a href="#reviews" class="inline-flex items-center gap-x-2 text-body-sm font-medium hover:underline" id="rating-summary"
+     aria-label="<%= t("mood.reviews.summary_label", average: rating.average, count: rating.count) %>">
+    <%= render "products/reviews/stars", value: rating.average %>
+    <span><%= rating.average %></span>
+    <span class="text-black/60">·</span>
+    <span><%= t("mood.reviews.count", count: rating.count, formatted: number_with_delimiter(rating.count)) %></span>
+  </a>
+<% else %>
+  <a href="#reviews" class="text-body-sm font-medium underline" id="rating-summary"><%= t("mood.reviews.be_first") %></a>
+<% end %>

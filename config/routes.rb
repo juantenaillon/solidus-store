@@ -3,6 +3,16 @@ Rails.application.routes.draw do
   # it is not swallowed by their routes.
   namespace :admin do
     resources :catalog_imports, only: %i[index show create]
+    resources :subscriptions, only: :index do
+      post :renew, on: :member
+      post :run_due, on: :collection
+    end
+    resources :reviews, only: %i[index destroy] do
+      member do
+        patch :approve
+        patch :hide
+      end
+    end
   end
 
   # 21+ age gate and the visitor's "Deliver to" state

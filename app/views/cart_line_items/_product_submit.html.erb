@@ -2,8 +2,13 @@
   <%= render 'cart_line_items/product_availability', product: product %>
 
   <div class="flex items-center justify-start gap-x-7">
-    <div class="text-input">
-      <%= number_field_tag "quantity", 1, step: 1, class: 'min-w-[100px]' %>
+    <div class="flex items-stretch rounded-pill border-2 border-black overflow-hidden h-[48px]" data-controller="quantity">
+      <button type="button" class="w-11 text-h6 font-bold hover:bg-surface disabled:opacity-30" data-action="quantity#decrement" data-quantity-target="decrement" aria-label="<%= t("mood.pdp.decrease_quantity") %>">&minus;</button>
+      <%= label_tag "quantity", t("spree.quantity"), class: "sr-only" %>
+      <%= number_field_tag "quantity", 1, step: 1, min: 1, max: 99, inputmode: "numeric",
+            class: "w-12 border-0 text-center font-bold focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+            data: { quantity_target: "input", action: "change->quantity#clamp" } %>
+      <button type="button" class="w-11 text-h6 font-bold hover:bg-surface disabled:opacity-30" data-action="quantity#increment" data-quantity-target="increment" aria-label="<%= t("mood.pdp.increase_quantity") %>">+</button>
     </div>
     <% cta_label = content_tag(:span, "#{t('spree.add_to_cart')} — ") + content_tag(:span, display_price(product), id: 'cta_price') %>
     <%= render partial: "shared/call_to_action", :locals => { :label => cta_label, :id => 'add-to-cart-button', :url => nil } %>
