@@ -22,6 +22,19 @@ RSpec.describe "Product image URLs", type: :request do
     expect(response).to have_http_status(:redirect)
   end
 
+  it "serves images even if the server thread was left in a locale that no longer exists" do
+    url = image.url(:small)
+    I18n.available_locales = [ :en, :fr ]
+    I18n.locale = :fr # what a previous request on this thread could leave behind
+    I18n.available_locales = [ :en ]
+
+    get url
+    expect(response).to have_http_status(:redirect)
+  ensure
+    I18n.available_locales = [ :en ]
+    I18n.locale = :en
+  end
+
   it "still returns a URL for every product image style" do
     Spree::Config.product_image_styles.each_key do |style|
       expect(image.url(style)).to start_with("/rails/active_storage/representations/")
