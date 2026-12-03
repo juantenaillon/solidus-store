@@ -1,16 +1,32 @@
 <section class="wrapper pb-10" aria-labelledby="shop-by-need">
   <h2 id="shop-by-need" class="sr-only"><%= t("mood.home.shop_by_need") %></h2>
   <ul class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-    <% tiles.each do |tile| %>
+    <% tiles.each_with_index do |tile, index| %>
       <li>
-        <%= link_to nested_taxons_path(tile.taxon.permalink),
-              class: "group relative flex items-end h-36 md:h-48 lg:h-[178px] rounded-card overflow-hidden bg-forest-700 p-4 md:p-6" do %>
-          <% image = tile.image %>
-          <% if image %>
-            <%= image_tag image.url(:product), alt: "", fetchpriority: "high",
-                  class: "absolute right-0 top-0 h-full w-1/2 object-contain p-3 opacity-90 transition-transform duration-300 group-hover:scale-105" %>
+        <% if (photo = tile.photo) %>
+          <%# Lifestyle photo filling the tile; a dark gradient keeps the label readable on any photo. %>
+          <%= link_to nested_taxons_path(tile.taxon.permalink),
+                class: "group relative flex items-end aspect-[4/5] sm:aspect-[4/3] lg:aspect-[16/10] rounded-card overflow-hidden bg-forest-700 p-4 md:p-6",
+                data: { need_tile: "photo" } do %>
+            <%= image_tag photo[960],
+                  srcset: photo.to_h { |width, src| [ src, "#{width}w" ] },
+                  sizes: "(min-width: 1024px) 31vw, 47vw",
+                  alt: "", loading: index < 2 ? "eager" : "lazy", fetchpriority: index < 2 ? "high" : "auto",
+                  class: "absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %>
+            <span class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/30 to-transparent" aria-hidden="true"></span>
+            <span class="relative text-sand font-bold text-body-20 md:text-h6 lg:text-h4 leading-none tracking-[-0.04em] [text-shadow:0_1px_8px_rgb(0_0_0/0.45)]"><%= tile.label %></span>
           <% end %>
-          <span class="relative text-sand font-bold text-body-20 md:text-h6 lg:text-h4 leading-none tracking-[-0.04em] max-w-[60%]"><%= tile.label %></span>
+        <% else %>
+          <%= link_to nested_taxons_path(tile.taxon.permalink),
+                class: "group relative flex items-end h-36 md:h-48 lg:h-[178px] rounded-card overflow-hidden bg-forest-700 p-4 md:p-6",
+                data: { need_tile: "product" } do %>
+            <% image = tile.image %>
+            <% if image %>
+              <%= image_tag image.url(:product), alt: "", fetchpriority: "high",
+                    class: "absolute right-0 top-0 h-full w-1/2 object-contain p-3 opacity-90 transition-transform duration-300 group-hover:scale-105" %>
+            <% end %>
+            <span class="relative text-sand font-bold text-body-20 md:text-h6 lg:text-h4 leading-none tracking-[-0.04em] max-w-[60%]"><%= tile.label %></span>
+          <% end %>
         <% end %>
       </li>
     <% end %>

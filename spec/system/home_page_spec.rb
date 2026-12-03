@@ -40,6 +40,32 @@ RSpec.describe "Home page (shop by need)", type: :system do
     expect(page).to have_current_path(nested_taxons_path(sleepy.permalink))
   end
 
+  it "fills mood tiles with lifestyle photos, sized for phones and desktops" do
+    product_in(taxon("Moods", "Focused"), gummies, name: "Focus Gummies")
+    visit root_path
+
+    tiles = all("[aria-labelledby=shop-by-need] li a").to_h { |a| [ a.text.squish, a ] }
+    expect(tiles.keys).to eq([ "Better Sleep", "Chill Out", "Stay Focused" ])
+
+    sleep_photo = tiles["Better Sleep"].find("img", visible: :all)
+    expect(tiles["Better Sleep"]["data-need-tile"]).to eq("photo")
+    expect(sleep_photo[:src]).to include("moods/sleepy-960")
+    expect(sleep_photo[:srcset]).to match(%r{moods/sleepy-480.*480w, .*moods/sleepy-960.*960w})
+    expect(sleep_photo[:sizes]).to be_present
+
+    # No built-in photo for this mood: keeps the product image tile.
+    expect(tiles["Stay Focused"]["data-need-tile"]).to eq("product")
+  end
+
+  it "prefers a photo uploaded on the mood in the admin" do
+    sleepy.icon.attach(io: File.open(Spree::Core::Engine.root.join("lib/spree/testing_support/fixtures/blank.jpg")), filename: "sleep.jpg")
+    visit root_path
+
+    photo = find("[aria-labelledby=shop-by-need] a", text: "Better Sleep").find("img", visible: :all)
+    expect(photo[:src]).to include("/rails/active_storage/representations/")
+    expect(photo[:srcset].scan("/rails/active_storage/representations/").size).to eq(2)
+  end
+
   it "lists product formats by how many products they have" do
     visit root_path
 

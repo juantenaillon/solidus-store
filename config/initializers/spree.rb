@@ -23,6 +23,9 @@ Spree.config do |config|
   # Configure adapter for attachments on products and taxons (use ActiveStorageAttachment or PaperclipAttachment)
   config.image_attachment_module = "Spree::Image::ActiveStorageAttachment"
   config.taxon_attachment_module = "Spree::Taxon::ActiveStorageAttachment"
+  # Taxon images ("icon" in the admin). The homepage mood tiles show them full
+  # size as lifestyle photos, so they need larger sizes than Solidus's defaults.
+  config.taxon_image_styles = { mini: "32x32>", normal: "128x128>", tile_sm: "480x480>", tile: "960x960>" }
 
   # Uncomment to recalculate cart prices when the cart changes
   # config.recalculate_cart_prices = true

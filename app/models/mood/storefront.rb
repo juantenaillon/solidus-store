@@ -28,7 +28,20 @@ module Mood
     BUNDLE_COUNT = 4
     CACHE_FOR = 1.hour
 
-    Tile = Struct.new(:taxon, :label, :image, keyword_init: true)
+    # Lifestyle photo for a mood tile, in two widths: { 480 => url_or_asset, 960 => ... }.
+    # An image uploaded on the taxon (admin: Taxonomies > Moods > edit > Icon)
+    # wins over the built-in photo in app/assets/images/moods/<slug>-<width>.jpg.
+    PHOTO_WIDTHS = { 480 => :tile_sm, 960 => :tile }.freeze
+
+    Tile = Struct.new(:taxon, :label, :image, keyword_init: true) do
+      def photo
+        return PHOTO_WIDTHS.transform_values { |style| taxon.icon.url(style) } if taxon.icon.attached?
+
+        slug = taxon.permalink.split("/").last
+        assets = PHOTO_WIDTHS.keys.to_h { |width| [ width, "moods/#{slug}-#{width}.jpg" ] }
+        assets if assets.values.all? { |path| Rails.root.join("app/assets/images", path).exist? }
+      end
+    end
 
     def initialize(pricing_options:, ship_state: nil)
       @pricing_options = pricing_options
@@ -153,7 +166,7 @@ module Mood
     def taxa
       @taxa ||= begin
         ids = (snapshot[:needs] + snapshot[:categories]).map { |d| d[:taxon_id] } << snapshot[:bundle_taxon_id]
-        Spree::Taxon.where(id: ids.compact).index_by(&:id)
+        Spree::Taxon.where(id: ids.compact).includes(icon_attachment: :blob).index_by(&:id)
       end
     end
 
