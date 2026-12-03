@@ -53,7 +53,7 @@
       <% end %>
       <% @groups.each_with_index do |(type, products), index| %>
         <%= render "products/type_section", type: type, products: products, layout: single_type ? :grid : :carousel,
-                   priority_count: index.zero? ? 4 : 0 %>
+                   priority_count: [ 4, 2 ][index].to_i %>
       <% end %>
     <% end %>
 

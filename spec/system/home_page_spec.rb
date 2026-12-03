@@ -50,7 +50,9 @@ RSpec.describe "Home page (shop by need)", type: :system do
     sleep_photo = tiles["Better Sleep"].find("img", visible: :all)
     expect(tiles["Better Sleep"]["data-need-tile"]).to eq("photo")
     expect(sleep_photo[:src]).to include("moods/sleepy-960")
-    expect(sleep_photo[:srcset]).to match(%r{moods/sleepy-480.*480w, .*moods/sleepy-960.*960w})
+    expect(sleep_photo[:srcset]).to match(%r{moods/sleepy-360.*360w, .*moods/sleepy-480.*480w, .*moods/sleepy-960.*960w})
+    # Every tile fits on a phone's first screen, so none waits to scroll in.
+    expect(all("[data-need-tile] img", visible: :all).map { |img| img[:loading] }.uniq).to eq([ nil ])
     expect(sleep_photo[:sizes]).to be_present
     expect(sleep_photo[:style]).to eq("object-position: 30% 25%") # keeps the face in the crop
 
@@ -64,7 +66,7 @@ RSpec.describe "Home page (shop by need)", type: :system do
 
     photo = find("[aria-labelledby=shop-by-need] a", text: "Better Sleep").find("img", visible: :all)
     expect(photo[:src]).to include("/rails/active_storage/representations/")
-    expect(photo[:srcset].scan("/rails/active_storage/representations/").size).to eq(2)
+    expect(photo[:srcset].scan("/rails/active_storage/representations/").size).to eq(3)
     expect(photo[:style]).to eq("object-position: 50% 20%")
   end
 

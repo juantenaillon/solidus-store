@@ -41,7 +41,7 @@ module Mood
     # Lifestyle photo for a mood tile, in two widths: { 480 => url_or_asset, 960 => ... }.
     # An image uploaded on the taxon (admin: Taxonomies > Moods > edit > Icon)
     # wins over the built-in photo in app/assets/images/moods/<slug>-<width>.webp.
-    PHOTO_WIDTHS = { 480 => :tile_sm, 960 => :tile }.freeze
+    PHOTO_WIDTHS = { 360 => :tile_xs, 480 => :tile_sm, 960 => :tile }.freeze
     # Where the faces are in each built-in photo (CSS object-position), so the
     # wide tile crops keep them in frame. Uploaded photos use PHOTO_FOCUS_DEFAULT.
     PHOTO_FOCUS = {

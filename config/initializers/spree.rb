@@ -25,7 +25,10 @@ Spree.config do |config|
   config.taxon_attachment_module = "Spree::Taxon::ActiveStorageAttachment"
   # Taxon images ("icon" in the admin). The homepage mood tiles show them full
   # size as lifestyle photos, so they need larger sizes than Solidus's defaults.
-  config.taxon_image_styles = { mini: "32x32>", normal: "128x128>", tile_sm: "480x480>", tile: "960x960>" }
+  # Solidus's defaults plus "card": product cards are ~130-190px wide, so phones
+  # and 1x screens get 280px and 2x desktops the 400px "small" (see ProductCardComponent).
+  config.product_image_styles = { mini: "48x48>", card: "280x280>", small: "400x400>", product: "680x680>", large: "1200x1200>" }
+  config.taxon_image_styles = { mini: "32x32>", normal: "128x128>", tile_xs: "360x360>", tile_sm: "480x480>", tile: "960x960>" }
 
   # Uncomment to recalculate cart prices when the cart changes
   # config.recalculate_cart_prices = true

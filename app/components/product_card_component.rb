@@ -19,12 +19,16 @@ class ProductCardComponent < ViewComponent::Base
     @priority = priority
   end
 
-  # Card images are 400px squares ("small" style). Only cards in the first
+  # Card images are squares shown ~130-190px wide: the browser picks the 280px
+  # "card" or the 400px "small" style for its screen. Only cards in the first
   # screenful load right away (priority: true); the rest load as they scroll in.
   IMAGE_SIZE = 400
+  IMAGE_SIZES = "(min-width: 768px) 190px, 140px"
 
   def image_loading_options
     { width: IMAGE_SIZE, height: IMAGE_SIZE, decoding: "async",
+      srcset: ("#{main_image.url(:card)} 280w, #{main_image.url(:small)} 400w" if main_image),
+      sizes: (IMAGE_SIZES if main_image),
       loading: @priority ? "eager" : "lazy", fetchpriority: ("high" if @priority) }.compact
   end
 
@@ -32,7 +36,9 @@ class ProductCardComponent < ViewComponent::Base
   attr_reader :product, :locale, :price, :additional_classes, :note
 
   def main_image
-    product.gallery.images.first
+    return @main_image if defined?(@main_image)
+
+    @main_image = product.gallery.images.first
   end
 
   def display_price
