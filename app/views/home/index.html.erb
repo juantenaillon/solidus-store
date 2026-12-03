@@ -1,3 +1,4 @@
+<% content_for :json_ld, json_ld(organization_json_ld) %>
 <%= render "home/hero" %>
 <%= render "home/needs", tiles: @needs if @needs.any? %>
 <%= render "home/press" %>

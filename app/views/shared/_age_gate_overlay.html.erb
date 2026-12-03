@@ -1,0 +1,10 @@
+<%# Full-screen 21+ question over a browsing page (see AgeGate). The page
+    behind is `inert` (no focus, clicks or screen reader); scrolling stays
+    inside the overlay (overscroll-contain).
+    Works without JavaScript: the answer is a normal form post. %>
+<div class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-forest-900/90 backdrop-blur-lg text-sand font-sans flex items-center justify-center p-6"
+     role="dialog" aria-modal="true" aria-labelledby="age-gate-title" data-age-gate-overlay>
+  <div class="w-full max-w-md text-center">
+    <%= render "age_checks/prompt", heading: :h2, return_to: @age_gate_return_to %>
+  </div>
+</div>

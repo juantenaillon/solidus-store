@@ -1,3 +1,10 @@
+<%
+  if @selected_types.one? && @selected_moods.none?
+    content_for :description, t("mood.seo.type_description", type: @selected_types.first.name, count: @products.size)
+  elsif @selected_moods.one? && @selected_types.none?
+    content_for :description, t("mood.seo.mood_description", mood: @selected_moods.first.name)
+  end
+%>
 <div class="products wrapper grid-container gap-7 mt-8 mb-20">
   <aside class="col-span-full m-0 md:col-span-3 lg:col-span-2">
     <%# Open by default (works without JavaScript); on phones the script folds it
@@ -32,8 +39,9 @@
         <%= link_to "‹ #{t("mood.products.all_products")}", toggle_filter_path(:type, @selected_types.first.slug),
               class: "inline-block mb-3 text-body-sm font-semibold underline underline-offset-4", data: { back_to_all: true } %>
       <% end %>
-      <% @groups.each do |type, products| %>
-        <%= render "products/type_section", type: type, products: products, layout: single_type ? :grid : :carousel %>
+      <% @groups.each_with_index do |(type, products), index| %>
+        <%= render "products/type_section", type: type, products: products, layout: single_type ? :grid : :carousel,
+                   priority_count: index.zero? ? 4 : 0 %>
       <% end %>
     <% end %>
 

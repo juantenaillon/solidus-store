@@ -1,9 +1,15 @@
 <% @body_id = 'product-details' %>
+<% @og_type = "product" %>
+<% if (og_image = @product.gallery.images.first) %>
+  <% content_for :og_image, absolute_url(og_image.url(:large)) %>
+<% end %>
+<% content_for :json_ld, json_ld(product_json_ld(@product)) %>
 
 <% cache [I18n.locale, current_pricing_options, @product, current_ship_state&.abbr] do %>
-  <section itemscope itemtype="http://schema.org/Product">
+  <section>
     <div class="wrapper grid-container py-4 lg:pb-12">
-      <div class="col-span-full lg:col-span-8">
+      <%# min-w-0: let the thumbnail row scroll instead of widening the page. %>
+      <div class="col-span-full lg:col-span-8 min-w-0">
         <%= render 'product_gallery', product: @product %>
       </div>
 

@@ -42,9 +42,9 @@ RSpec.describe "viewing products", type: :system do
       expect(page).to have_title("Ruby On Rails TShirt")
     end
 
-    it "displays title from taxon root and taxon name" do
+    it "uses the category's own name as the title (not its whole path)" do
       visit "/t/category/super-clothing/t-shirts"
-      expect(page).to have_title("Category - T-Shirts - " + store_name)
+      expect(page).to have_title("T-Shirts - " + store_name)
     end
 
     # Regression test for https://github.com/spree/spree/issues/2814
@@ -59,7 +59,7 @@ RSpec.describe "viewing products", type: :system do
     it "uses taxon name in title when meta_title set to empty string" do
       t_shirts.update meta_title: ""
       visit "/t/category/super-clothing/t-shirts"
-      expect(page).to have_title("Category - T-Shirts - " + store_name)
+      expect(page).to have_title("T-Shirts - " + store_name)
     end
   end
 

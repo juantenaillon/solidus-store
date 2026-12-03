@@ -15,8 +15,10 @@
         <li class="w-full shrink-0 snap-center flex items-center justify-center p-6"
             data-carousel-target="slide" data-variant-id="<%= image.viewable_id unless image.viewable_id == master_id %>"
             aria-roledescription="slide" aria-label="<%= i + 1 %> / <%= images.size %>">
+          <%# The first photo is the page's main image: fetch it before anything else. %>
           <%= image_tag image.url(:large), alt: image.alt.presence || product.name, class: "max-h-full max-w-full object-contain",
-                loading: i.zero? ? "eager" : "lazy", itemprop: ("image" if i.zero?) %>
+                width: 1200, height: 1200, decoding: "async",
+                loading: i.zero? ? "eager" : "lazy", fetchpriority: ("high" if i.zero?) %>
         </li>
       <% end %>
     </ul>

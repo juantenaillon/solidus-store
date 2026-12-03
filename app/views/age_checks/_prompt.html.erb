@@ -1,0 +1,10 @@
+<%# The 21+ question, shared by the age-check page (heading: :h1) and the
+    overlay on browsing pages (heading: :h2, so the page keeps its own h1). %>
+<p class="uppercase font-bold tracking-[-0.04em] text-h4 mb-10"><%= current_store&.name %></p>
+<%= content_tag heading, t("mood.age_gate.question"), id: "age-gate-title", class: "text-h4 md:text-h3 leading-tight" %>
+<p class="mt-3 text-body-md text-sand/80"><%= t("mood.age_gate.explanation") %></p>
+<div class="mt-8 flex flex-col gap-3">
+  <%= button_to t("mood.age_gate.yes"), age_check_path, params: { return_to: return_to }, class: "button-primary w-full", form_class: "w-full", data: { turbo: false }, autofocus: true %>
+  <%= link_to t("mood.age_gate.no"), denied_age_check_path, class: "button-mood w-full border-2 border-sand text-sand" %>
+</div>
+<p class="mt-8 text-body-sm text-sand/80"><%= t("mood.age_gate.fine_print") %></p>

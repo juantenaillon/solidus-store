@@ -8,6 +8,6 @@
       <%= t("mood.subscriptions.renewal_line") %> ·
     <% end %>
     <%= t("mood.subscriptions.percent_off", percent: line_item.subscription_discount_percent) %>
-    <% if line_item.list_money %><s class="text-black/60 ml-1"><%= line_item.list_money.to_html %></s><% end %>
+    <% if line_item.list_money %><s class="text-black/70 ml-1"><%= line_item.list_money.to_html %></s><% end %>
   </p>
 <% end %>

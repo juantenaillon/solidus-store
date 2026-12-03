@@ -6,6 +6,8 @@
 <% url = local_assigns.fetch(:url) { type_page_path(type) if type.taxons.any? } %>
 <% linked = layout == :carousel && url.present? %>
 <% count = local_assigns.fetch(:show_count, true) ? products.size : nil %>
+<%# How many leading cards are on screen at load (their images load first). %>
+<% priority_count = local_assigns.fetch(:priority_count, 0) %>
 <section class="mb-10 md:mb-12" aria-labelledby="type-<%= type.slug %>" data-type-section="<%= type.slug %>"
   <% if layout == :carousel %>data-controller="row-scroller"<% end %>>
   <div class="flex items-center justify-between gap-x-4 mb-3 md:mb-4">
@@ -13,11 +15,11 @@
       <% if linked %>
         <%= link_to url, class: "group inline-flex items-center gap-x-1 hover:underline underline-offset-4", data: { type_link: type.slug } do %>
           <%= type.name %>
-          <% if count %><span class="text-body-sm font-medium text-black/60">(<%= count %>)</span><% end %>
+          <% if count %><span class="text-body-sm font-medium text-black/70">(<%= count %>)</span><% end %>
           <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
         <% end %>
       <% else %>
-        <%= type.name %> <% if count %><span class="text-body-sm font-medium text-black/60">(<%= count %>)</span><% end %>
+        <%= type.name %> <% if count %><span class="text-body-sm font-medium text-black/70">(<%= count %>)</span><% end %>
       <% end %>
     </h2>
     <% if linked %>
@@ -37,20 +39,23 @@
 
   <% if layout == :grid %>
     <ul class="products-grid grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 md:gap-x-5 gap-y-6 md:gap-y-8">
-      <% products.each do |product| %>
-        <% cache [I18n.locale, current_pricing_options, product, "card/v2"] do %>
-          <%= render ProductCardComponent.new(product, price: product.price_for_options(current_pricing_options)) %>
+      <% products.each_with_index do |product, i| %>
+        <% priority = i < priority_count %>
+        <% cache [I18n.locale, current_pricing_options, product, "card/v3", priority] do %>
+          <%= render ProductCardComponent.new(product, price: product.price_for_options(current_pricing_options), priority: priority) %>
         <% end %>
       <% end %>
     </ul>
   <% else %>
     <div class="relative -mr-5 md:mr-0">
       <ul class="products-grid flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 pr-5 md:pr-0" data-row-scroller-target="track" data-action="scroll->row-scroller#update">
-        <% products.each do |product| %>
-          <% cache [I18n.locale, current_pricing_options, product, "card/v2"] do %>
+        <% products.each_with_index do |product, i| %>
+          <% priority = i < priority_count %>
+          <% cache [I18n.locale, current_pricing_options, product, "card/v3", priority] do %>
             <%= render ProductCardComponent.new(
               product,
               price: product.price_for_options(current_pricing_options),
+              priority: priority,
               additional_classes: "snap-start shrink-0 w-[42%] sm:w-[30%] lg:w-[23%] xl:w-[18.5%]"
             ) %>
           <% end %>
@@ -62,7 +67,7 @@
       <% end %>
     </div>
     <% if products.size > 2 %>
-      <p class="md:hidden mt-1 text-body-xs font-semibold text-black/60 flex items-center justify-end gap-x-1 transition-opacity" data-row-scroller-target="hint" aria-hidden="true">
+      <p class="md:hidden mt-1 text-body-xs font-semibold text-black/70 flex items-center justify-end gap-x-1 transition-opacity" data-row-scroller-target="hint" aria-hidden="true">
         <%= t("mood.products.swipe_hint") %>
         <span class="inline-block animate-[nudge_1.6s_ease-in-out_3]">&rarr;</span>
       </p>

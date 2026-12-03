@@ -1,8 +1,1 @@
-<p class="uppercase font-bold tracking-[-0.04em] text-h4 mb-10"><%= current_store&.name %></p>
-<h1 class="text-h4 md:text-h3 leading-tight"><%= t("mood.age_gate.question") %></h1>
-<p class="mt-3 text-body-md text-sand/80"><%= t("mood.age_gate.explanation") %></p>
-<div class="mt-8 flex flex-col gap-3">
-  <%= button_to t("mood.age_gate.yes"), age_check_path, params: { return_to: @return_to }, class: "button-primary w-full", form_class: "w-full" %>
-  <%= link_to t("mood.age_gate.no"), denied_age_check_path, class: "button-mood w-full border-2 border-sand text-sand" %>
-</div>
-<p class="mt-8 text-body-sm text-sand/70"><%= t("mood.age_gate.fine_print") %></p>
+<%= render "age_checks/prompt", heading: :h1, return_to: @return_to %>

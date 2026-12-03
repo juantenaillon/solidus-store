@@ -1,17 +1,15 @@
 <li
   class="product-card flex flex-col <%= additional_classes.presence || "w-full" %>"
-  itemscope
-  itemtype="http://schema.org/Product"
   id="product_<%= product.id %>"
 >
   <section class="product-card_image relative aspect-square bg-surface rounded-card overflow-hidden">
-    <%= link_to product_path(product), itemprop: "url", class: "block h-full p-3 md:p-5" do %>
+    <%= link_to product_path(product), class: "block h-full p-3 md:p-5" do %>
       <%= render(
         ImageComponent.new(
           image: main_image,
           size: :small,
-          itemprop: "image",
-          classes: "h-full w-full object-contain"
+          classes: "h-full w-full object-contain",
+          **image_loading_options
         )
       ) %>
     <% end %>
@@ -33,7 +31,7 @@
         product.name,
         product_path(product),
         class: "info",
-        itemprop: "name",
+        
         title: product.name
       ) %>
     </header>
@@ -43,16 +41,13 @@
          aria-label="<%= t("mood.home.rating", value: rating.average, count: rating.count) %>">
         <span aria-hidden="true">★</span>
         <span class="font-semibold" aria-hidden="true"><%= rating.average %></span>
-        <span class="text-black/60" aria-hidden="true">(<%= short_count(rating.count) %>)</span>
+        <span class="text-black/70" aria-hidden="true">(<%= short_count(rating.count) %>)</span>
       </p>
     <% end %>
 
     <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <section
         class="product-card_price font-bold text-body-sm md:text-body"
-        itemprop="offers"
-        itemscope
-        itemtype="http://schema.org/Offer"
       >
         <% if display_price %>
           <span class="price selling" itemprop="price" content="<%= display_price.to_d %>">

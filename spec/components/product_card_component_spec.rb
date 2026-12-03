@@ -25,6 +25,18 @@ RSpec.describe ProductCardComponent, type: :component do
     expect(html.css("li").first[:class]).to include("w-full")
   end
 
+  it "lazy-loads the image unless the card is in the first screenful" do
+    product = create(:product, name: "Pictured")
+    create(:image, viewable: product.master)
+
+    lazy = render_inline(described_class.new(product, price: build(:price))).at_css("img")
+    expect(lazy.to_h).to include("loading" => "lazy", "width" => "400", "height" => "400", "decoding" => "async")
+    expect(lazy["fetchpriority"]).to be_nil
+
+    first = render_inline(described_class.new(product, price: build(:price), priority: true)).at_css("img")
+    expect(first.to_h).to include("loading" => "eager", "fetchpriority" => "high")
+  end
+
   it "shortens large review counts" do
     component = described_class.new(build(:product), price: build(:price))
     expect([ component.short_count(980), component.short_count(1000), component.short_count(4567) ]).to eq(%w[980 1k 4.6k])

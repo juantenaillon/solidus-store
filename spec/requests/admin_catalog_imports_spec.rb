@@ -59,7 +59,7 @@ RSpec.describe "Admin catalog imports", type: :request do
     end
 
     it "rejects files that are not spreadsheets" do
-      txt = fixture_file_upload(Rails.root.join("public/robots.txt"), "text/plain")
+      txt = Rack::Test::UploadedFile.new(StringIO.new("just some notes"), "text/plain", original_filename: "notes.txt")
 
       expect { post "/admin/catalog_imports", params: { catalog_import: { file: txt } } }
         .not_to change(CatalogImport, :count)

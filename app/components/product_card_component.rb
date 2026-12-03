@@ -7,7 +7,8 @@ class ProductCardComponent < ViewComponent::Base
     price: product.master.default_price,
     additional_classes: "",
     home_collection: false,
-    note: nil
+    note: nil,
+    priority: false
   )
     @product = product
     @locale = locale
@@ -15,6 +16,16 @@ class ProductCardComponent < ViewComponent::Base
     @additional_classes = additional_classes
     @home_collection = home_collection
     @note = note
+    @priority = priority
+  end
+
+  # Card images are 400px squares ("small" style). Only cards in the first
+  # screenful load right away (priority: true); the rest load as they scroll in.
+  IMAGE_SIZE = 400
+
+  def image_loading_options
+    { width: IMAGE_SIZE, height: IMAGE_SIZE, decoding: "async",
+      loading: @priority ? "eager" : "lazy", fetchpriority: ("high" if @priority) }.compact
   end
 
   # note: an optional line above the name, e.g. why the quiz picked it.
