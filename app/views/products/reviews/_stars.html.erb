@@ -1,6 +1,11 @@
-<%# Five stars filled to `value` (0-5), e.g. 4.6. Decorative; callers give the text. %>
-<% percent = (value.to_f / 5 * 100).clamp(0, 100).round(1) %>
-<span class="relative inline-block leading-none <%= local_assigns[:size] || "text-body-md" %>" aria-hidden="true">
+<%# Five stars filled to `value` (0-5), e.g. 4.6. Decorative; callers give the text.
+    halves: true fills whole stars plus a half star for any fraction
+    (4.0 => 4 stars, 4.1-4.9 => 4 and a half) instead of the exact share.
+    fill: colour class of the filled stars (black by default). %>
+<% value = value.to_f.clamp(0, 5) %>
+<% filled = local_assigns[:halves] ? value.floor + (value % 1 > 0 ? 0.5 : 0) : value %>
+<% percent = (filled / 5 * 100).round(1) %>
+<span class="relative inline-block leading-none <%= local_assigns[:size] || "text-body-md" %>" aria-hidden="true" data-stars="<%= filled %>">
   <span class="text-black/20">★★★★★</span>
-  <span class="absolute inset-0 overflow-hidden text-black whitespace-nowrap" style="width: <%= percent %>%">★★★★★</span>
+  <span class="absolute inset-0 overflow-hidden <%= local_assigns[:fill] || "text-black" %> whitespace-nowrap" style="width: <%= percent %>%">★★★★★</span>
 </span>

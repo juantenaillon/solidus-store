@@ -143,7 +143,8 @@ RSpec.describe "Products page grouped by type", type: :system do
       expect(find("[data-card-moods]").text.squish).to eq("Sleepy")
       expect(find("[data-card-potency]").text.squish).to eq("Potency: Mid")
       expect(find("[data-card-potency]")["data-card-potency"]).to eq("2")
-      expect(find("[data-card-rating]").text.squish).to eq("★ 4.6 (1.5k)")
+      expect(find("[data-card-rating]").text.squish).to end_with("4.6 (1.5k)")
+      expect(find("[data-card-rating] [data-stars]")["data-stars"]).to eq("4.5")
     end
   end
 end

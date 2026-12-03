@@ -41,7 +41,7 @@
     <ul class="products-grid grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 md:gap-x-5 gap-y-6 md:gap-y-8">
       <% products.each_with_index do |product, i| %>
         <% priority = i < priority_count %>
-        <% cache [I18n.locale, current_pricing_options, product, "card/v3", priority] do %>
+        <% cache [I18n.locale, current_pricing_options, product, "card/v4", priority] do %>
           <%= render ProductCardComponent.new(product, price: product.price_for_options(current_pricing_options), priority: priority) %>
         <% end %>
       <% end %>
@@ -51,7 +51,7 @@
       <ul class="products-grid flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 pr-5 md:pr-0" data-row-scroller-target="track" data-action="scroll->row-scroller#update">
         <% products.each_with_index do |product, i| %>
           <% priority = i < priority_count %>
-          <% cache [I18n.locale, current_pricing_options, product, "card/v3", priority] do %>
+          <% cache [I18n.locale, current_pricing_options, product, "card/v4", priority] do %>
             <%= render ProductCardComponent.new(
               product,
               price: product.price_for_options(current_pricing_options),
