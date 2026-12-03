@@ -148,6 +148,61 @@ RSpec.describe Mood::MatrixifyImporter do
     end
   end
 
+  describe "reading a real .xlsx export" do
+    let(:path) { file_fixture("matrixify_products.xlsx") }
+
+    it "streams the Products sheet, keeps only needed columns, and imports it" do
+      result = import
+
+      gummies = Spree::Product.find_by!(slug: "xlsx-gummies")
+      expect([ gummies.price, gummies.master.sku, gummies.master.total_on_hand ]).to eq([ 24, "XLSX-GUM-1", 12 ])
+      expect(gummies.property("Rating")).to eq("4.2 (40 reviews)")
+      expect(gummies.taxons.map(&:name)).to include("Happy", "Bestseller", "Gummies")
+      expect(result.products_skipped).to eq(1) # the draft
+    end
+
+    it "survives malformed JSON in mood and rating cells" do
+      import
+      product = Spree::Product.find_by!(slug: "xlsx-broken-json")
+
+      expect(product.taxons.map(&:name)).to eq([ "Gummies" ])
+      expect(product.property("Rating")).to be_nil
+    end
+
+    it "warns about and skips a product with no priced variant, then carries on" do
+      result = import
+
+      expect(Spree::Product.where(slug: "xlsx-no-price")).to be_empty
+      expect(result.warnings).to include(a_string_matching(/xlsx-no-price: .*no variants with a price/))
+      expect(Spree::Product.where(slug: %w[xlsx-gummies xlsx-broken-json]).count).to eq(2)
+    end
+  end
+
+  describe "downloading images" do
+    let(:importer) { described_class.new(path) }
+    let(:http) { double("http") }
+
+    def respond_with(response)
+      allow(Net::HTTP).to receive(:start).with("cdn.shopify.com", 443, hash_including(use_ssl: true)).and_yield(http)
+      allow(http).to receive(:get) { |uri| @requested = uri; response }
+    end
+
+    it "fetches a 1200px version over HTTPS" do
+      ok = Net::HTTPOK.new("1.1", "200", "OK")
+      allow(ok).to receive(:body).and_return("PNGDATA")
+      respond_with(ok)
+
+      io = importer.send(:download_image, "https://cdn.shopify.com/s/files/a.png?v=9", "a.png")
+      expect(io.read).to eq("PNGDATA")
+      expect(@requested).to include("v=9").and include("width=1200")
+    end
+
+    it "fails on an error response" do
+      respond_with(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
+      expect { importer.send(:download_image, "https://cdn.shopify.com/x.png", "x.png") }.to raise_error("HTTP 404")
+    end
+  end
+
   it "only downloads images from Shopify's CDN" do
     importer = described_class.new(path)
 

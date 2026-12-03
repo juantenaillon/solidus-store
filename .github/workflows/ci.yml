@@ -103,8 +103,34 @@ jobs:
       - name: Prepare database
         run: bin/rails db:create db:schema:load
 
-      - name: Run tests
+      - name: Run tests (with coverage; fails below the floors in .simplecov)
+        env:
+          COVERAGE: "1"
         run: bundle exec rspec --format progress
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/.last_run.json ]; then
+            line=$(ruby -rjson -e 'puts JSON.parse(File.read("coverage/.last_run.json")).dig("result", "line")')
+            branch=$(ruby -rjson -e 'puts JSON.parse(File.read("coverage/.last_run.json")).dig("result", "branch")')
+            {
+              echo "### Test coverage"
+              echo ""
+              echo "| | Covered | Minimum |"
+              echo "|---|---|---|"
+              echo "| Lines | ${line}% | $(grep -oE 'line: [0-9]+' .simplecov | grep -oE '[0-9]+')% |"
+              echo "| Branches | ${branch}% | $(grep -oE 'branch: [0-9]+' .simplecov | grep -oE '[0-9]+')% |"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore
 
       - name: Keep screenshots from failed browser tests
         uses: actions/upload-artifact@v4

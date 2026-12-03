@@ -1,3 +1,6 @@
+# Coverage must start before the app loads (see .simplecov for the floors).
+require "simplecov" if ENV["COVERAGE"] == "1" || ENV["CI"]
+
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'
