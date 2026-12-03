@@ -3,7 +3,9 @@
     <%# Open by default (works without JavaScript); on phones the script folds it
         behind the "Filters" button unless a filter is active. %>
     <% active = @selected_types.size + @selected_moods.size %>
-    <details class="group md:contents" id="product-filters" open data-controller="filters-toggle" data-filters-toggle-active-value="<%= active %>">
+    <%# A single type is that type's own page: its title says what's shown, so keep the list folded. %>
+    <% unfold = @selected_types.size == 1 ? @selected_moods.size : active %>
+    <details class="group md:contents" id="product-filters" open data-controller="filters-toggle" data-filters-toggle-active-value="<%= unfold %>">
       <summary class="md:hidden button-outline w-full list-none [&::-webkit-details-marker]:hidden cursor-pointer mb-4">
         <%= t("mood.products.filters_button") %><%= " (#{active})" if active.positive? %>
       </summary>
@@ -25,9 +27,16 @@
         <%= link_to t("mood.products.clear_filters"), clear_filters_path, class: "button-outline" %>
       <% end %>
     <% else %>
+      <% single_type = @selected_types.size == 1 %>
+      <% if single_type %>
+        <%= link_to "‹ #{t("mood.products.all_products")}", toggle_filter_path(:type, @selected_types.first.slug),
+              class: "inline-block mb-3 text-body-sm font-semibold underline underline-offset-4", data: { back_to_all: true } %>
+      <% end %>
       <% @groups.each do |type, products| %>
-        <%= render "products/type_section", type: type, products: products %>
+        <%= render "products/type_section", type: type, products: products, layout: single_type ? :grid : :carousel %>
       <% end %>
     <% end %>
+
+    <%= render "quizzes/cta" %>
   </section>
 </div>

@@ -1,0 +1,44 @@
+<%# One question at a time with JavaScript (answers advance automatically);
+    without it, all three questions show on one page with a submit button. %>
+<% questions = [
+  [ :goal, t("mood.quiz.goal_question"), @quiz.goal_options ],
+  [ :format, t("mood.quiz.format_question"), @quiz.format_options ],
+  [ :strength, t("mood.quiz.strength_question"), @quiz.strength_options ]
+] %>
+<div class="wrapper max-w-2xl mx-auto mt-8 mb-20" data-controller="quiz">
+  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/60"><%= t("mood.quiz.eyebrow") %></p>
+  <h1 class="text-h4 md:text-h3 mb-2"><%= t("mood.quiz.title") %></h1>
+  <p class="text-body mb-6 text-black/70"><%= t("mood.quiz.intro") %></p>
+
+  <div class="h-1.5 bg-surface rounded-full mb-8 overflow-hidden" aria-hidden="true">
+    <div class="h-full bg-black rounded-full transition-all duration-300" style="width: 33%" data-quiz-target="progress"></div>
+  </div>
+
+  <%= form_with url: results_quiz_path, method: :get, local: true, data: { quiz_target: "form" } do %>
+    <% questions.each_with_index do |(name, question, options), index| %>
+      <fieldset class="mb-10" data-quiz-target="step" data-quiz-question="<%= name %>">
+        <legend class="text-h6 md:text-h5 mb-4 outline-none" tabindex="-1">
+          <span class="block text-body-sm font-semibold text-black/60 mb-1"><%= t("mood.quiz.step", number: index + 1, total: questions.size) %></span>
+          <%= question %>
+        </legend>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <% options.each do |option| %>
+            <label class="relative flex flex-col justify-center min-h-[64px] rounded-card border-2 border-black/15 bg-sand px-4 py-3 cursor-pointer hover:border-black has-[:checked]:border-black has-[:checked]:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black">
+              <input type="radio" name="<%= name %>" value="<%= option.value %>" class="sr-only" required
+                     <%= "checked" if @quiz.public_send(name) == option.value %>
+                     data-action="change->quiz#answer">
+              <span class="font-semibold text-body-sm md:text-body"><%= option.label %></span>
+              <% if option.hint %><span class="text-body-xs text-black/60 mt-0.5"><%= option.hint %></span><% end %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+
+    <div class="flex items-center justify-between gap-4">
+      <button type="button" class="hidden font-semibold underline underline-offset-4" data-quiz-target="back" data-action="quiz#back">&lsaquo; <%= t("mood.quiz.back") %></button>
+      <button type="button" class="hidden button-outline ml-auto" data-quiz-target="next" data-action="quiz#next"><%= t("mood.quiz.next") %> &rsaquo;</button>
+      <button type="submit" class="button-primary ml-auto" data-quiz-target="submit"><%= t("mood.quiz.see_matches") %></button>
+    </div>
+  <% end %>
+</div>

@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Arrow buttons for a horizontally scrolling row of product cards (swipe works natively).
+// A horizontally scrolling row of product cards: arrow buttons on desktop
+// (swipe works natively), and on phones an edge fade plus a "Swipe for more"
+// hint that disappear once the visitor has scrolled to the end.
 export default class extends Controller {
-  static targets = ["track", "prev", "next"]
+  static targets = ["track", "prev", "next", "fade", "hint"]
 
   connect() { this.update() }
 
@@ -15,9 +17,12 @@ export default class extends Controller {
   }
 
   update() {
-    if (!this.hasPrevTarget) return
     const track = this.trackTarget
-    this.prevTarget.disabled = track.scrollLeft <= 4
-    this.nextTarget.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4
+    const atStart = track.scrollLeft <= 4
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4
+    if (this.hasPrevTarget) this.prevTarget.disabled = atStart
+    if (this.hasNextTarget) this.nextTarget.disabled = atEnd
+    if (this.hasFadeTarget) this.fadeTarget.classList.toggle("opacity-0", atEnd)
+    if (this.hasHintTarget) this.hintTarget.classList.toggle("opacity-0", atEnd)
   }
 }

@@ -16,6 +16,11 @@ module ProductFiltersHelper
     products_path(query)
   end
 
+  # The page for a single product type, keeping the mood filter and search.
+  def type_page_path(type)
+    products_path(request.query_parameters.except("page", "type").merge("type" => type.slug))
+  end
+
   def clear_filters_path
     products_path(request.query_parameters.slice("keywords"))
   end

@@ -236,3 +236,12 @@
     @apply grid-cols-none;
   }
 }
+
+/* "Swipe for more" arrow on product rows (phones). */
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[nudge"] { animation: none !important; }
+}

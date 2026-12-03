@@ -1,0 +1,31 @@
+<div class="wrapper mt-8 mb-20">
+  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/60"><%= t("mood.quiz.eyebrow") %></p>
+  <h1 class="text-h4 md:text-h3 mb-2"><%= t("mood.quiz.results_title") %></h1>
+  <% if @quiz.summary.any? %>
+    <p class="text-body mb-2 text-black/70" data-quiz-summary>
+      <%= t("mood.quiz.results_for") %>
+      <% @quiz.summary.each do |label| %>
+        <span class="inline-block rounded-full bg-surface px-3 py-0.5 text-body-sm font-semibold mr-1 mb-1"><%= label %></span>
+      <% end %>
+    </p>
+  <% end %>
+  <p class="mb-8">
+    <%= link_to t("mood.quiz.retake"), quiz_path, class: "text-body-sm font-semibold underline underline-offset-4 mr-4" %>
+    <%= link_to t("mood.quiz.browse_all"), products_path, class: "text-body-sm font-semibold underline underline-offset-4" %>
+  </p>
+
+  <% if @matches.empty? %>
+    <p class="text-h6 mb-4"><%= t("mood.quiz.no_matches") %></p>
+    <%= link_to t("mood.quiz.retake"), quiz_path, class: "button-primary" %>
+  <% else %>
+    <ul class="products-grid grid grid-cols-2 md:grid-cols-3 gap-x-3 md:gap-x-5 gap-y-8">
+      <% @matches.each_with_index do |match, index| %>
+        <%= render ProductCardComponent.new(
+          match.product,
+          price: match.product.price_for_options(current_pricing_options),
+          note: [ (t("mood.quiz.best_match") if index.zero? && match.score.positive?), match.reasons.join(" · ").presence ].compact.join(": ").presence
+        ) %>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,11 +1,8 @@
-<section class="wrapper pb-12" id="<%= id %>" aria-labelledby="<%= id %>-title">
-  <div class="flex items-center justify-between mb-5">
-    <h2 id="<%= id %>-title" class="text-h6 md:text-h5"><%= title %></h2>
-    <%= link_to t("mood.shop_all"), products_path, class: "font-bold underline underline-offset-4" %>
-  </div>
-  <ul class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
-    <% products.each do |product| %>
-      <%= render "home/shop_card", product: product %>
-    <% end %>
-  </ul>
+<%# Bestsellers / bundles: the same swipeable row and product cards as /products. %>
+<section class="wrapper pb-4" id="<%= id %>">
+  <%= render "products/type_section",
+        type: Mood::ProductTypes::Type.new(name: title, slug: id, taxons: []),
+        products: products,
+        url: (taxon ? nested_taxons_path(taxon.permalink) : products_path),
+        show_count: false %>
 </section>

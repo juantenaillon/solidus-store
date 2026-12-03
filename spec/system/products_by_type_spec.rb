@@ -16,7 +16,7 @@ RSpec.describe "Products page grouped by type", type: :system do
   let(:bestseller) { taxon("Highlights", "Bestseller") }
 
   def section_titles
-    all("[data-type-section] h2").map { |h| h.text.squish }
+    all("[data-type-section] h2").map { |h| h.text.delete("›").squish }
   end
 
   def names_in(slug)
@@ -88,5 +88,42 @@ RSpec.describe "Products page grouped by type", type: :system do
     visit products_path(type: "flower", mood: "chill")
     expect(page).to have_content("No products found")
     expect(page).to have_link("Clear filters")
+  end
+  it "links each section title to that type's own page, shown as a grid" do
+    visit products_path
+    find("[data-type-link='gummies']").click
+
+    expect(page).to have_current_path(products_path(type: "gummies"))
+    expect(section_titles).to eq([ "Gummies (2)" ])
+    expect(page).to have_css("[data-type-section='gummies'] ul.products-grid.grid")
+    expect(page).not_to have_css("[data-type-link]")
+
+    click_link "All products"
+    expect(section_titles).to eq([ "Gummies (2)", "Flower (1)", "Edibles (1)" ])
+  end
+
+  it "keeps the mood filter on the See all link" do
+    visit products_path(mood: "sleepy")
+    within("[data-type-section='flower']") { click_link "See all" }
+
+    expect(page).to have_current_path(products_path(mood: "sleepy", type: "flower"))
+    expect(names_in("flower")).to eq([ "Night Flower" ])
+  end
+
+  it "shows the moods, potency and rating on each card" do
+    product = Spree::Product.find_by(name: "Sleep Gummies")
+    potency = create(:property, name: "Potency")
+    rating = create(:property, name: "Rating")
+    product.product_properties.create!(property: potency, value: "Medium")
+    product.product_properties.create!(property: rating, value: "4.6 (1507 reviews)")
+
+    visit products_path
+
+    within("#product_#{product.id}") do
+      expect(find("[data-card-moods]").text.squish).to eq("Sleepy")
+      expect(find("[data-card-potency]").text.squish).to eq("Potency: Mid")
+      expect(find("[data-card-potency]")["data-card-potency"]).to eq("2")
+      expect(find("[data-card-rating]").text.squish).to eq("★ 4.6 (1.5k)")
+    end
   end
 end

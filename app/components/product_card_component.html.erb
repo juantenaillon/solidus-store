@@ -1,57 +1,55 @@
-<%
-  title_text_classes = 'text-body-md font-medium tracking-[-0.02em]'
-   
-  price_classes = 
-    @home_collection ? 
-      'text-body-xs lg:text-body lg:ml-4 lg:pb-[2px]' :
-      'ml-4 text-body md:text-body-sm lg:text-body pb-[4px] md:pb-[2px] xl:pb-[4px]'
-  
-  text_flex_classes = 
-    @home_collection ?
-      'lg:flex justify-between items-end' :
-      'flex justify-between items-end'
-  
-  padding_classes = 
-    @home_collection ?
-      'p-3 md:p-6' :
-      'p-6'
-%>
-
-<li 
-  class="aspect-square bg-surface w-full rounded-card  <%= additional_classes %>"
+<li
+  class="product-card flex flex-col <%= additional_classes.presence || "w-full" %>"
   itemscope
   itemtype="http://schema.org/Product"
   id="product_<%= product.id %>"
 >
-  <article class="h-full flex flex-col <%= padding_classes %>">
-    <section class="product-card_image h-full">
-      <%= link_to product_path(product), itemprop: 'url' do %>
-        <%= render(
-          ImageComponent.new(
-            image: main_image,
-            size: :small, 
-            itemprop: "image",
-            classes: 'h-0 min-h-full mx-auto object-contain'
-          )
-        ) %>
-      <% end %>
-    </section>
-    <section
-      class="dark:text-black <%= text_flex_classes %>"
-    >
-      <header class="product-card_header <%= title_text_classes %>">
-        <span>
-          <%= link_to(
-            truncate(product.name, length: 50),
-            product_path(product),
-            class: 'info',
-            itemprop: "name",
-            title: product.name
-          ) %>
-        </span>
-      </header>
-      <section 
-        class="product-card_price font-bold mt-1 lg:mt-0 <%= price_classes %>"
+  <section class="product-card_image relative aspect-square bg-surface rounded-card overflow-hidden">
+    <%= link_to product_path(product), itemprop: "url", class: "block h-full p-3 md:p-5" do %>
+      <%= render(
+        ImageComponent.new(
+          image: main_image,
+          size: :small,
+          itemprop: "image",
+          classes: "h-full w-full object-contain"
+        )
+      ) %>
+    <% end %>
+    <% if facts.moods.any? %>
+      <div class="absolute top-2 left-2 right-2 flex flex-wrap gap-1 pointer-events-none" data-card-moods>
+        <% facts.moods.each do |mood| %>
+          <span class="rounded-full bg-sand/90 text-black px-2 py-0.5 text-[11px] md:text-body-xs font-semibold leading-tight shadow-sm"><%= mood %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="dark:text-black mt-2 md:mt-3 flex flex-col gap-1">
+    <% if note %>
+      <p class="text-[11px] md:text-body-xs font-semibold text-primary" data-card-note><%= note %></p>
+    <% end %>
+    <header class="product-card_header text-body-sm md:text-body-md font-medium tracking-[-0.02em] line-clamp-2">
+      <%= link_to(
+        product.name,
+        product_path(product),
+        class: "info",
+        itemprop: "name",
+        title: product.name
+      ) %>
+    </header>
+
+    <% if rating.any? %>
+      <p class="text-[11px] md:text-body-xs flex items-center gap-1" data-card-rating
+         aria-label="<%= t("mood.home.rating", value: rating.average, count: rating.count) %>">
+        <span aria-hidden="true">★</span>
+        <span class="font-semibold" aria-hidden="true"><%= rating.average %></span>
+        <span class="text-black/60" aria-hidden="true">(<%= short_count(rating.count) %>)</span>
+      </p>
+    <% end %>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <section
+        class="product-card_price font-bold text-body-sm md:text-body"
         itemprop="offers"
         itemscope
         itemtype="http://schema.org/Offer"
@@ -63,6 +61,20 @@
           <span itemprop="priceCurrency" content="<%= display_price.currency %>"></span>
         <% end %>
       </section>
-    </section>
-  </article>
+
+      <% if (potency = facts.potency) %>
+        <span class="inline-flex items-center gap-1 rounded-full border border-black/25 px-2 py-0.5 text-[11px] md:text-body-xs font-semibold leading-tight"
+              data-card-potency="<%= potency.level %>"
+              title="<%= t("mood.products.potency", level: potency.label) %>">
+          <span class="flex items-end gap-px h-2.5" aria-hidden="true">
+            <% 1.upto(3) do |bar| %>
+              <span class="w-[3px] rounded-sm <%= bar <= potency.level ? "bg-black" : "bg-black/20" %>" style="height: <%= 40 + bar * 20 %>%"></span>
+            <% end %>
+          </span>
+          <span class="sr-only"><%= t("mood.products.potency_label") %>:</span>
+          <%= potency.label %>
+        </span>
+      <% end %>
+    </div>
+  </section>
 </li>

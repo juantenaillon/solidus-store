@@ -43,6 +43,10 @@ resources :products, only: [ :index, :show ] do
   resources :reviews, only: %i[new create]
 end
 
+resource :quiz, only: :show do
+  get :results
+end
+
 resources :autocomplete_results, only: :index
 
 resources :cart_line_items, only: :create

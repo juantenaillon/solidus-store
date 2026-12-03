@@ -26,7 +26,7 @@ class ProductsController < StoreController
     products = @searcher.retrieve_products
     products = within_taxons(products, @selected_types.flat_map(&:taxons)) if @selected_types.any?
     products = within_taxons(products, @selected_moods) if @selected_moods.any?
-    @products = products.includes(:taxons)
+    @products = Mood::ProductRating.preload(products.includes(:taxons, product_properties: :property))
     @groups = @product_types.group(@products)
   end
 
