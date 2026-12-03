@@ -41,6 +41,8 @@ RSpec.describe "robots.txt, sitemap.xml and llms.txt", :age_gate, type: :request
       "http://www.example.com/products/#{product.slug}"
     )
     expect(locs).not_to include("http://www.example.com/products/#{discontinued.slug}")
+    # Mood category pages redirect to the filtered listing above
+    expect(locs).not_to include("http://www.example.com/t/moods/sleepy")
     lastmod = Nokogiri::XML(response.body).remove_namespaces!
                       .at_xpath("//url[loc='http://www.example.com/products/#{product.slug}']/lastmod").text
     expect(lastmod).to eq(product.updated_at.to_date.iso8601)
