@@ -24,7 +24,14 @@ module Mood
     def moods
       @moods ||= begin
         taxonomy_id = Spree::Taxonomy.where(name: "Moods").pick(:id)
-        taxonomy_id ? @product.taxons.select { |t| t.taxonomy_id == taxonomy_id && !t.root? }.map(&:name).first(MOOD_LIMIT) : []
+        # In the taxonomy's own order (as arranged in admin): the database
+        # returns a product's taxons in no fixed order.
+        if taxonomy_id
+          @product.taxons.select { |t| t.taxonomy_id == taxonomy_id && !t.root? }
+                  .sort_by { |t| [ t.lft.to_i, t.name ] }.map(&:name).first(MOOD_LIMIT)
+        else
+          []
+        end
       end
     end
 
