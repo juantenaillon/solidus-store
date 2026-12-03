@@ -1,26 +1,67 @@
-<%# One product type: title, count and a swipeable row of product cards. %>
-<section class="mb-12" aria-labelledby="type-<%= type.slug %>" data-controller="row-scroller" data-type-section="<%= type.slug %>">
-  <div class="flex items-end justify-between gap-x-4 mb-4">
+<%# One product type. `layout: :carousel` (default) is a swipeable row with a
+    link to the type's own page; `:grid` is that page (every product, no link). %>
+<% layout = local_assigns.fetch(:layout, :carousel) %>
+<% linked = layout == :carousel && type.taxons.any? %>
+<section class="mb-10 md:mb-12" aria-labelledby="type-<%= type.slug %>" data-type-section="<%= type.slug %>"
+  <% if layout == :carousel %>data-controller="row-scroller"<% end %>>
+  <div class="flex items-center justify-between gap-x-4 mb-3 md:mb-4">
     <h2 id="type-<%= type.slug %>" class="text-h6 md:text-h5">
-      <%= type.name %> <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+      <% if linked %>
+        <%= link_to type_page_path(type), class: "group inline-flex items-center gap-x-1 hover:underline underline-offset-4", data: { type_link: type.slug } do %>
+          <%= type.name %>
+          <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+          <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
+        <% end %>
+      <% else %>
+        <%= type.name %> <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+      <% end %>
     </h2>
-    <% if products.size > 1 %>
-      <div class="hidden md:flex gap-x-2">
-        <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="prev" data-action="row-scroller#prev" aria-label="<%= t("mood.products.previous", type: type.name) %>">&lsaquo;</button>
-        <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="next" data-action="row-scroller#next" aria-label="<%= t("mood.products.next", type: type.name) %>">&rsaquo;</button>
+    <% if linked %>
+      <div class="flex items-center gap-x-3 shrink-0">
+        <%= link_to t("mood.products.see_all"), type_page_path(type),
+              class: "text-body-sm font-semibold underline underline-offset-4",
+              aria: { label: t("mood.products.see_all_type", type: type.name) } %>
+        <% if products.size > 1 %>
+          <div class="hidden md:flex gap-x-2">
+            <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="prev" data-action="row-scroller#prev" aria-label="<%= t("mood.products.previous", type: type.name) %>">&lsaquo;</button>
+            <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="next" data-action="row-scroller#next" aria-label="<%= t("mood.products.next", type: type.name) %>">&rsaquo;</button>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </div>
 
-  <ul class="products-grid flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2" data-row-scroller-target="track" data-action="scroll->row-scroller#update">
-    <% products.each do |product| %>
-      <% cache [I18n.locale, current_pricing_options, product] do %>
-        <%= render ProductCardComponent.new(
-          product,
-          price: product.price_for_options(current_pricing_options),
-          additional_classes: "snap-start shrink-0 w-[72%] sm:w-[45%] lg:w-[30%] xl:w-[23%]"
-        ) %>
+  <% if layout == :grid %>
+    <ul class="products-grid grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 md:gap-x-5 gap-y-6 md:gap-y-8">
+      <% products.each do |product| %>
+        <% cache [I18n.locale, current_pricing_options, product, "card/v2"] do %>
+          <%= render ProductCardComponent.new(product, price: product.price_for_options(current_pricing_options)) %>
+        <% end %>
       <% end %>
+    </ul>
+  <% else %>
+    <div class="relative -mr-5 md:mr-0">
+      <ul class="products-grid flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 pr-5 md:pr-0" data-row-scroller-target="track" data-action="scroll->row-scroller#update">
+        <% products.each do |product| %>
+          <% cache [I18n.locale, current_pricing_options, product, "card/v2"] do %>
+            <%= render ProductCardComponent.new(
+              product,
+              price: product.price_for_options(current_pricing_options),
+              additional_classes: "snap-start shrink-0 w-[42%] sm:w-[30%] lg:w-[23%] xl:w-[18.5%]"
+            ) %>
+          <% end %>
+        <% end %>
+      </ul>
+      <% if products.size > 2 %>
+        <%# Phones: a fade on the right edge and a hint, so the row reads as swipeable. %>
+        <div class="md:hidden pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-sand to-transparent transition-opacity" data-row-scroller-target="fade" aria-hidden="true"></div>
+      <% end %>
+    </div>
+    <% if products.size > 2 %>
+      <p class="md:hidden mt-1 text-body-xs font-semibold text-black/60 flex items-center gap-x-1 transition-opacity" data-row-scroller-target="hint" aria-hidden="true">
+        <%= t("mood.products.swipe_hint") %>
+        <span class="inline-block animate-[nudge_1.6s_ease-in-out_3]">&rarr;</span>
+      </p>
     <% end %>
-  </ul>
+  <% end %>
 </section>

@@ -10,16 +10,16 @@ module Mood
     attr_reader :imported_average, :imported_count, :site_count, :site_sum
 
     def initialize(product)
-      if (match = product.property("Rating").to_s.match(IMPORTED))
+      if (match = imported_rating(product).to_s.match(IMPORTED))
         @imported_average = match[1].to_f
         @imported_count = match[2].to_i
       else
         @imported_average = 0.0
         @imported_count = 0
       end
-      approved = Review.approved.where(product: product)
-      @site_count = approved.count
-      @site_sum = approved.sum(:rating)
+      count, sum = product.persisted? ? Review.approved.where(product: product).pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(rating), 0)")) : [ 0, 0 ]
+      @site_count = count.to_i
+      @site_sum = sum.to_i
     end
 
     def count
@@ -34,6 +34,17 @@ module Mood
 
     def any?
       count.positive?
+    end
+
+    private
+
+    # Reads preloaded product_properties when available (product cards).
+    def imported_rating(product)
+      if product.association(:product_properties).loaded?
+        product.product_properties.find { |pp| pp.property&.name == "Rating" }&.value
+      else
+        product.property("Rating")
+      end
     end
   end
 end

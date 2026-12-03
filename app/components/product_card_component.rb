@@ -24,4 +24,18 @@ class ProductCardComponent < ViewComponent::Base
   def display_price
     @display_price ||= price&.money
   end
+
+  # Moods, potency and rating shown on the card.
+  def facts
+    @facts ||= Mood::CardFacts.new(product)
+  end
+
+  def rating
+    facts.rating
+  end
+
+  # 1507 => "1.5k", 980 => "980".
+  def short_count(count)
+    count >= 1000 ? "#{(count / 1000.0).round(1).to_s.delete_suffix('.0')}k" : count.to_s
+  end
 end
