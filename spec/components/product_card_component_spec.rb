@@ -39,6 +39,23 @@ RSpec.describe ProductCardComponent, type: :component do
     expect(first.to_h).to include("loading" => "eager", "fetchpriority" => "high")
   end
 
+  it "offers a 280px and a 400px image so the browser picks one for the screen" do
+    product = create(:product, name: "Pictured")
+    create(:image, viewable: product.master)
+    img = render_inline(described_class.new(product, price: build(:price))).at_css("img")
+
+    sources = img[:srcset].split(", ").map { |source| source.split(" ") }
+    expect(sources.map(&:last)).to eq(%w[280w 400w])
+    sizes = sources.map { |url, _| ActiveStorage::Variation.decode(url.split("/")[-2]).transformations[:resize_to_limit] }
+    expect(sizes).to eq([ [ 280, 280 ], [ 400, 400 ] ])
+    expect(img[:sizes]).to eq(ProductCardComponent::IMAGE_SIZES)
+  end
+
+  it "has no srcset without an image" do
+    html = render_inline(described_class.new(build(:product, id: 125), price: build(:price)))
+    expect(html.css("img[srcset]")).to be_empty
+  end
+
   it "puts the potency on the image and the rating above the title" do
     product = create(:product, name: "Rated")
     product.product_properties.create!(property: create(:property, name: "Potency"), value: "High")
