@@ -117,6 +117,17 @@ RSpec.describe "Home page (shop by need)", type: :system do
     expect(tiles.first).to have_css("img", visible: :all)
   end
 
+  it "shows the publications Mood was featured in, right after the mood tiles" do
+    visit root_path
+
+    within("[data-press]") do
+      expect(page).to have_css("h2", text: "Featured in")
+      expect(all("svg[role=img]").map { |logo| logo["aria-label"] }).to eq([ "Forbes", "VICE", "Inc.", "Benzinga", "HuffPost" ])
+    end
+    sections = all("main section").map { |section| section["aria-labelledby"] }
+    expect(sections.index("featured-in")).to eq(sections.index("shop-by-need") + 1)
+  end
+
   it "keeps the header nav short: shop all, top formats, bundles" do
     visit root_path
 

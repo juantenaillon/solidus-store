@@ -1,8 +1,16 @@
-<%# Bottom-of-page prompt that opens the product quiz. %>
-<section class="mt-6 rounded-card bg-surface px-6 py-8 md:px-10 md:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5" data-quiz-cta>
-  <div>
-    <h2 class="text-h6 md:text-h5"><%= t("mood.quiz.cta_title") %></h2>
-    <p class="text-body-sm md:text-body text-black/70 mt-1"><%= t("mood.quiz.cta_body") %></p>
+<%# Bottom-of-page prompt that opens the product quiz: centred copy over a
+    product-bundle photo (AI-generated), with a soft cream glow behind the
+    text so it stays readable wherever the photo is cropped. %>
+<section class="relative mt-6 overflow-hidden rounded-card bg-surface px-6 py-12 md:px-10 md:py-16 text-center" data-quiz-cta>
+  <%= image_tag "quiz-bundle-1792.jpg",
+        srcset: { "quiz-bundle-900.jpg" => "900w", "quiz-bundle-1792.jpg" => "1792w" },
+        sizes: "(min-width: 768px) 75vw, 100vw",
+        alt: "", loading: "lazy",
+        class: "absolute inset-0 h-full w-full object-cover" %>
+  <span class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_252_248/0.92)_0%,rgb(255_252_248/0.75)_45%,rgb(255_252_248/0.15)_80%)]" aria-hidden="true"></span>
+  <div class="relative mx-auto max-w-xl flex flex-col items-center">
+    <h2 class="text-h6 md:text-h4"><%= t("mood.quiz.cta_title") %></h2>
+    <p class="text-body-sm md:text-body text-black/75 mt-2"><%= t("mood.quiz.cta_body") %></p>
+    <%= link_to t("mood.quiz.cta_button"), quiz_path, class: "button-primary mt-6 w-full max-w-[440px] text-center" %>
   </div>
-  <%= link_to t("mood.quiz.cta_button"), quiz_path, class: "button-primary shrink-0 text-center" %>
 </section>
