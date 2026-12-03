@@ -7,6 +7,7 @@ class ProductsController < StoreController
   helper "spree/products", "spree/taxons", "taxon_filters"
 
   respond_to :html
+  age_gate_overlay :index, :show
 
   rescue_from Spree::Config.searcher_class::InvalidOptions do |error|
     raise ActionController::BadRequest.new, error.message
@@ -55,8 +56,12 @@ class ProductsController < StoreController
   def accurate_title
     if @product
       @product.meta_title.blank? ? @product.name : @product.meta_title
+    elsif @selected_types&.one? && @selected_moods.none?
+      @selected_types.first.name
+    elsif @selected_moods&.one? && @selected_types.none?
+      t("mood.seo.mood_title", mood: @selected_moods.first.name)
     else
-      super
+      t("mood.seo.products_title")
     end
   end
 

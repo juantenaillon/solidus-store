@@ -1,0 +1,30 @@
+<%# Markdown summary of the store for AI assistants (https://llmstxt.org). -%>
+# <%= current_store.name %>
+
+> <%= t("mood.seo.description") %>
+
+Online store for adults 21 and over. Product pages show price and customer reviews and, where known, potency and the moods a product is known for. Some products can't ship to every US state; once a shopper picks a delivery state, the store only shows what can ship there. Nothing here is medical advice.
+
+## Shop by type
+
+<% @catalog.types.each do |type| -%>
+- [<%= type.name %>](<%= absolute_url(products_path(type: type.slug)) %>)
+<% end -%>
+
+## Shop by mood
+
+<% @catalog.moods.each do |mood| -%>
+- [<%= Mood::Storefront::NEEDS[mood.name] || mood.name %>](<%= absolute_url(products_path(mood: mood.permalink.split("/").last)) %>): products picked for a <%= mood.name.downcase %> mood
+<% end -%>
+
+## Get a recommendation
+
+- [Product quiz](<%= absolute_url(quiz_path) %>): three questions (goal, format, strength), then matching products
+
+## Products
+
+<% @catalog.products.each do |product| -%>
+<% price = product.master.default_price -%>
+<% summary = truncate(CGI.unescapeHTML(strip_tags(product.description.to_s)).squish, length: 140, separator: " ", escape: false) -%>
+- [<%= product.name %>](<%= absolute_url(product_path(product)) %>)<%= ": #{price.money}" if price %><%= " · #{summary}" if summary.present? %>
+<% end -%>

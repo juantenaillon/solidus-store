@@ -17,6 +17,6 @@
     <%= f.label :body, t("mood.reviews.your_review") %>
     <%= f.text_area :body, rows: 4, minlength: 10, maxlength: 2000, required: true, class: "rounded border border-gray-mid w-full px-4 py-3" %>
   </div>
-  <p class="text-body-xs text-black/60"><%= t("mood.reviews.guidelines") %></p>
+  <p class="text-body-xs text-black/70"><%= t("mood.reviews.guidelines") %></p>
   <%= f.submit t("mood.reviews.submit"), class: "button-primary" %>
 <% end %>

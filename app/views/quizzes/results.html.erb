@@ -1,5 +1,7 @@
+<%# Answers live in the URL: one page per combination, so keep them out of search. %>
+<% @noindex = true %>
 <div class="wrapper mt-8 mb-20">
-  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/60"><%= t("mood.quiz.eyebrow") %></p>
+  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/70"><%= t("mood.quiz.eyebrow") %></p>
   <h1 class="text-h4 md:text-h3 mb-2"><%= t("mood.quiz.results_title") %></h1>
   <% if @quiz.summary.any? %>
     <p class="text-body mb-2 text-black/70" data-quiz-summary>

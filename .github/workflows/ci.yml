@@ -181,8 +181,10 @@ jobs:
       - name: Smoke test storefront and admin
         run: |
           curl -fsS http://localhost:3000/up
-          # A first-time visitor gets the 21+ age gate
-          test "$(curl -s -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/)" = "https://localhost:3000/age-check?return_to=%2F"
+          # A first-time visitor gets the 21+ age gate: an overlay on browsing
+          # pages, a redirect to the age check everywhere else
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/ | grep -q "data-age-gate-overlay"
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/cart)" = "https://localhost:3000/age-check?return_to=%2Fcart"
           # Answer "Yes" like a browser: form token + session cookie, then keep the
           # age cookie for every later curl in this job (via ~/.curlrc). Cookies are
           # passed by hand because production marks them Secure and this is plain HTTP.

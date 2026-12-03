@@ -1,3 +1,4 @@
+<% content_for :description, t("mood.seo.quiz_description") %>
 <%# One question at a time with JavaScript (answers advance automatically);
     without it, all three questions show on one page with a submit button. %>
 <% questions = [
@@ -6,7 +7,7 @@
   [ :strength, t("mood.quiz.strength_question"), @quiz.strength_options ]
 ] %>
 <div class="wrapper max-w-2xl mx-auto mt-8 mb-20" data-controller="quiz">
-  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/60"><%= t("mood.quiz.eyebrow") %></p>
+  <p class="text-body-sm font-semibold uppercase tracking-wider text-black/70"><%= t("mood.quiz.eyebrow") %></p>
   <h1 class="text-h4 md:text-h3 mb-2"><%= t("mood.quiz.title") %></h1>
   <p class="text-body mb-6 text-black/70"><%= t("mood.quiz.intro") %></p>
 
@@ -18,7 +19,7 @@
     <% questions.each_with_index do |(name, question, options), index| %>
       <fieldset class="mb-10" data-quiz-target="step" data-quiz-question="<%= name %>">
         <legend class="text-h6 md:text-h5 mb-4 outline-none" tabindex="-1">
-          <span class="block text-body-sm font-semibold text-black/60 mb-1"><%= t("mood.quiz.step", number: index + 1, total: questions.size) %></span>
+          <span class="block text-body-sm font-semibold text-black/70 mb-1"><%= t("mood.quiz.step", number: index + 1, total: questions.size) %></span>
           <%= question %>
         </legend>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -28,7 +29,7 @@
                      <%= "checked" if @quiz.public_send(name) == option.value %>
                      data-action="change->quiz#answer">
               <span class="font-semibold text-body-sm md:text-body"><%= option.label %></span>
-              <% if option.hint %><span class="text-body-xs text-black/60 mt-0.5"><%= option.hint %></span><% end %>
+              <% if option.hint %><span class="text-body-xs text-black/70 mt-0.5"><%= option.hint %></span><% end %>
             </label>
           <% end %>
         </div>

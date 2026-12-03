@@ -32,6 +32,16 @@ en:
   mood:
     announcement: "Free Shipping Over $99 ✦ 100-Day Guarantee"
     tagline: "Weed for every need."
+    dark_mode: "Dark mode"
+    seo:
+      description: "Shop gummies, flower, pre-rolls, drinks and more, chosen by the mood you're after: better sleep, chill, energy, focus. Free shipping over $99."
+      home_title: "Weed for every need"
+      products_title: "Shop all products"
+      mood_title: "%{mood} products"
+      type_description: "Shop %{count} %{type} products: compare potency, moods and reviews, and find the right fit. Free shipping over $99."
+      mood_description: "Products picked for a %{mood} mood: gummies, flower, drinks and more, with potency and reviews for each. Free shipping over $99."
+      taxon_description: "Shop %{name}: compare potency, moods and reviews across our range. Free shipping over $99."
+      quiz_description: "Answer 3 quick questions (what you want to feel, how you like to take it, and how strong) and get matched with products."
     shop_all: "Shop All"
     home:
       subhead: "100% Federally Legal THC from Small U.S. Farms"

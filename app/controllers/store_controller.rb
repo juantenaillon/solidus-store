@@ -10,6 +10,10 @@ class StoreController < Spree::BaseController
 
   etag { config_locale }
 
+  # The header's cart icon is fetched separately; under the age overlay it must
+  # still load (it would otherwise pull the whole age-check page into the icon).
+  skip_before_action :require_age_verification, only: :cart_link
+
   layout "storefront"
 
   def unauthorized

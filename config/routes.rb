@@ -15,6 +15,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # For search engines and AI agents (not age-gated)
+  get "/robots.txt", to: "discovery#robots", as: :robots
+  get "/sitemap.xml", to: "discovery#sitemap", as: :sitemap
+  get "/llms.txt", to: "discovery#llms", as: :llms
+
   # 21+ age gate and the visitor's "Deliver to" state
   resource :age_check, path: "age-check", only: %i[show create] do
     get :denied

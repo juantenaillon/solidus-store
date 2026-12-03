@@ -2,7 +2,7 @@
   base_toggle_icon_class = 'absolute top-[3px] p-0.5 h-[22px] w-[22px] transition-opacity duration-200' 
 %>
 <label id="theme-switch-component" class="relative inline-flex items-center cursor-pointer m-0" data-controller="theme-switcher">
-  <%= check_box_tag nil, nil, nil, class: 'sr-only peer', data: {
+  <%= check_box_tag nil, nil, nil, class: 'sr-only peer', "aria-label": t("mood.dark_mode"), data: {
     theme_switcher_target: "themeSwitch", action: "theme-switcher#toggleTheme"
   } %>
   <div class="

@@ -1,3 +1,4 @@
+<% content_for :description, @taxon.meta_description.presence || @taxon.description.presence || t("mood.seo.taxon_description", name: @taxon.name) %>
 <div class="products wrapper grid-container gap-7 mt-6 mb-20 lg:mt-8">
   <aside class="col-span-full m-0 md:col-span-3 lg:col-span-2">
     <%= render 'shared/navigation/taxonomies', taxon: @taxon %>

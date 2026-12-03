@@ -12,7 +12,7 @@
         </p>
         <p class="mt-1 text-body-sm"><%= t("mood.reviews.based_on", count: rating.count, formatted: number_with_delimiter(rating.count)) %></p>
         <% if rating.imported_count.positive? %>
-          <p class="mt-1 text-body-sm text-black/60"><%= t("mood.reviews.imported_note", count: number_with_delimiter(rating.imported_count)) %></p>
+          <p class="mt-1 text-body-sm text-black/70"><%= t("mood.reviews.imported_note", count: number_with_delimiter(rating.imported_count)) %></p>
         <% end %>
       <% end %>
 
@@ -37,7 +37,7 @@
           </details>
         <% else %>
           <%= link_to t("mood.reviews.write"), new_product_review_path(product), class: "button-outline", rel: "nofollow" %>
-          <p class="mt-2 text-body-xs text-black/60"><%= t("mood.reviews.sign_in_hint") %></p>
+          <p class="mt-2 text-body-xs text-black/70"><%= t("mood.reviews.sign_in_hint") %></p>
         <% end %>
       </div>
     </div>

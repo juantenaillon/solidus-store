@@ -3,6 +3,8 @@
 # "Can't find what you're looking for?" quiz: three questions, then products
 # that match the answers.
 class QuizzesController < StoreController
+  age_gate_overlay :show, :results
+
   def show
     @quiz = build_quiz
   end
@@ -15,6 +17,10 @@ class QuizzesController < StoreController
   end
 
   private
+
+  def accurate_title
+    t("mood.quiz.title")
+  end
 
   def build_quiz
     Mood::Quiz.new(goal: params[:goal], format: params[:format], strength: params[:strength],

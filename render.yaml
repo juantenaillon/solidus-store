@@ -39,6 +39,9 @@ projects:
                 sync: false
               - key: SOLIDUS_SAMPLE_DATA
                 value: "true"
+              # Keeps staging out of search results (robots.txt, meta and header).
+              - key: SEARCH_NOINDEX
+                value: "true"
         databases:
           - name: solidus-store-staging-db
             region: ohio

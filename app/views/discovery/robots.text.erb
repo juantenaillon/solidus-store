@@ -1,0 +1,42 @@
+<% if SeoHelper.noindex_site? -%>
+# Not the live store: keep every crawler out.
+User-agent: *
+Disallow: /
+<% else -%>
+# Search engines and AI assistants are welcome to read the catalog.
+# Private and per-visitor pages are excluded.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /login
+Disallow: /signup
+Disallow: /password
+Disallow: /user
+Disallow: /users
+Disallow: /age-check
+Disallow: /quiz/results
+Disallow: /autocomplete_results
+Disallow: /cart_link
+Disallow: /locale
+Disallow: /ship_state
+Disallow: /*?*keywords=
+
+# AI search and assistant crawlers (listed so the choice is explicit; remove a
+# block, or change Allow to Disallow, to opt out).
+<% %w[OAI-SearchBot ChatGPT-User GPTBot Claude-SearchBot Claude-User ClaudeBot PerplexityBot Perplexity-User Google-Extended Applebot-Extended].each do |bot| -%>
+User-agent: <%= bot %>
+<% end -%>
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+
+Sitemap: <%= site_url %>/sitemap.xml
+<% end -%>

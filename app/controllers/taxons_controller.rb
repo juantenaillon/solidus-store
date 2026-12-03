@@ -6,6 +6,7 @@ class TaxonsController < StoreController
   before_action :load_taxon, only: [ :show ]
 
   respond_to :html
+  age_gate_overlay :show
 
   def show
     @searcher = build_searcher(params.merge(taxon: @taxon.id, include_images: true))
@@ -21,7 +22,7 @@ class TaxonsController < StoreController
 
   def accurate_title
     if @taxon
-      @taxon.seo_title
+      @taxon.meta_title.presence || @taxon.name
     else
       super
     end
