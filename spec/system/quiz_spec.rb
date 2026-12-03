@@ -20,6 +20,8 @@ RSpec.describe "Product quiz", type: :system do
     visit products_path
     within("[data-quiz-cta]") do
       expect(page).to have_content("Can't find what you're looking for?")
+      # Decorative product-bundle photo behind the copy, in two sizes.
+      expect(page).to have_css("img[alt=''][src*='quiz-bundle-1792'][srcset*='quiz-bundle-900']", visible: :all)
       click_link "Try our Quiz"
     end
     expect(page).to have_current_path(quiz_path)

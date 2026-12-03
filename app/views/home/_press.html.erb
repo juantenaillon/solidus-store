@@ -1,0 +1,13 @@
+<%# "Featured in" press logos (same publications as mood.com), on a full-width
+    dark band: strong contrast, and a clear break between the mood tiles and
+    the product formats. %>
+<section class="bg-black text-sand mb-10 md:mb-12" aria-labelledby="featured-in" data-press>
+  <div class="wrapper flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-12 py-7 lg:py-9">
+    <h2 id="featured-in" class="text-body-xs lg:text-body-sm font-semibold uppercase tracking-[0.14em] text-sand/70"><%= t("mood.home.featured_in") %></h2>
+    <ul class="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-3.5 gap-y-3 sm:gap-x-8 lg:gap-x-14">
+      <% MoodHelper::PRESS_LOGOS.each do |file, name, heights| %>
+        <li class="flex items-center"><%= press_logo(file, name, heights) %></li>
+      <% end %>
+    </ul>
+  </div>
+</section>
