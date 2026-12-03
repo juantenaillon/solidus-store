@@ -7,3 +7,12 @@ ignore:
   # Only affects admin screens (staff only). Remove this entry once Solidus allows 4.x.
   # Accepted by repo owner on 2026-11-30.
   - GHSA-8qw7-6phv-7q6p
+
+  # image_processing 1.x: code/command execution when operation or MiniMagick option
+  # names come from user input. Fixed in image_processing >= 2.0.3, but solidus_core 4.8
+  # pins image_processing ~> 1.10. This app never passes user input to image processing:
+  # every transformation is defined in code (Spree image styles, lazy_product_images.rb)
+  # and Active Storage variant URLs are signed. Remove once Solidus allows 2.x.
+  # Accepted by repo owner on 2026-12-03.
+  - GHSA-jm85-wxjw-3vv5
+  - GHSA-v99p-m5vm-fqqc
