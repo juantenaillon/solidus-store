@@ -22,6 +22,8 @@ RSpec.describe ProductCardComponent, type: :component do
     html = render_inline(described_class.new(product, price: build(:price)))
 
     expect(html.css("[data-card-moods], [data-card-potency], [data-card-rating]")).to be_empty
+    # The empty rating row still holds its place so titles line up.
+    expect(html.css("section.dark\\:text-black > p.h-4")).to be_present
     expect(html.css("li").first[:class]).to include("w-full")
   end
 
@@ -35,6 +37,23 @@ RSpec.describe ProductCardComponent, type: :component do
 
     first = render_inline(described_class.new(product, price: build(:price), priority: true)).at_css("img")
     expect(first.to_h).to include("loading" => "eager", "fetchpriority" => "high")
+  end
+
+  it "puts the potency on the image and the rating above the title" do
+    product = create(:product, name: "Rated")
+    product.product_properties.create!(property: create(:property, name: "Potency"), value: "High")
+    product.product_properties.create!(property: create(:property, name: "Rating"), value: "4.0 (12 reviews)")
+    html = render_inline(described_class.new(product, price: build(:price)))
+
+    expect(html.at_css(".product-card_image [data-card-potency]").text.squish).to end_with("Strong")
+    expect(html.at_css("[data-card-rating] [data-stars]")["data-stars"]).to eq("4")
+    expect(html.to_html.index("data-card-rating")).to be < html.to_html.index("product-card_header")
+  end
+
+  it "shows whole stars plus a green half star for any fraction" do
+    stars = ->(value) { Nokogiri::HTML(ApplicationController.render(partial: "products/reviews/stars", locals: { value: value, halves: true })).at_css("[data-stars]")["data-stars"] }
+
+    expect([ 4.0, 4.1, 4.9, 1.0, 5.0 ].map(&stars)).to eq(%w[4 4.5 4.5 1 5])
   end
 
   it "shortens large review counts" do

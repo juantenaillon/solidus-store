@@ -20,32 +20,48 @@
         <% end %>
       </div>
     <% end %>
+    <% if (potency = facts.potency) %>
+      <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-sand/90 text-black px-2 py-0.5 text-[11px] md:text-body-xs font-semibold leading-tight shadow-sm pointer-events-none"
+            data-card-potency="<%= potency.level %>"
+            title="<%= t("mood.products.potency", level: potency.label) %>">
+        <span class="flex items-end gap-px h-2.5" aria-hidden="true">
+          <% 1.upto(3) do |bar| %>
+            <span class="w-[3px] rounded-sm <%= bar <= potency.level ? "bg-black" : "bg-black/20" %>" style="height: <%= 40 + bar * 20 %>%"></span>
+          <% end %>
+        </span>
+        <span class="sr-only"><%= t("mood.products.potency_label") %>:</span>
+        <%= potency.label %>
+      </span>
+    <% end %>
   </section>
 
+  <%# Every row keeps its height (title always takes two lines, rating row is
+      there even without reviews) so cards in a row line up. %>
   <section class="dark:text-black mt-2 md:mt-3 flex flex-col gap-1">
     <% if note %>
       <p class="text-[11px] md:text-body-xs font-semibold text-primary" data-card-note><%= note %></p>
     <% end %>
-    <header class="product-card_header text-body-sm md:text-body-md font-medium tracking-[-0.02em] line-clamp-2">
+    <% if rating.any? %>
+      <p class="h-4 md:h-5 text-[11px] md:text-body-xs flex items-center gap-1" data-card-rating
+         aria-label="<%= t("mood.home.rating", value: rating.average, count: rating.count) %>">
+        <%= render "products/reviews/stars", value: rating.average, halves: true,
+                   size: "text-[13px] md:text-body-sm", fill: "text-mood-green-500" %>
+        <span class="font-semibold" aria-hidden="true"><%= rating.average %></span>
+        <span class="text-black/70" aria-hidden="true">(<%= short_count(rating.count) %>)</span>
+      </p>
+    <% else %>
+      <p class="h-4 md:h-5" aria-hidden="true"></p>
+    <% end %>
+    <header class="product-card_header text-body-sm md:text-body-md leading-snug font-medium tracking-[-0.02em] line-clamp-2 min-h-[2lh]">
       <%= link_to(
         product.name,
         product_path(product),
         class: "info",
-        
         title: product.name
       ) %>
     </header>
 
-    <% if rating.any? %>
-      <p class="text-[11px] md:text-body-xs flex items-center gap-1" data-card-rating
-         aria-label="<%= t("mood.home.rating", value: rating.average, count: rating.count) %>">
-        <span aria-hidden="true">★</span>
-        <span class="font-semibold" aria-hidden="true"><%= rating.average %></span>
-        <span class="text-black/70" aria-hidden="true">(<%= short_count(rating.count) %>)</span>
-      </p>
-    <% end %>
-
-    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+    <div>
       <section
         class="product-card_price font-bold text-body-sm md:text-body"
       >
@@ -57,19 +73,6 @@
         <% end %>
       </section>
 
-      <% if (potency = facts.potency) %>
-        <span class="inline-flex items-center gap-1 rounded-full border border-black/25 px-2 py-0.5 text-[11px] md:text-body-xs font-semibold leading-tight"
-              data-card-potency="<%= potency.level %>"
-              title="<%= t("mood.products.potency", level: potency.label) %>">
-          <span class="flex items-end gap-px h-2.5" aria-hidden="true">
-            <% 1.upto(3) do |bar| %>
-              <span class="w-[3px] rounded-sm <%= bar <= potency.level ? "bg-black" : "bg-black/20" %>" style="height: <%= 40 + bar * 20 %>%"></span>
-            <% end %>
-          </span>
-          <span class="sr-only"><%= t("mood.products.potency_label") %>:</span>
-          <%= potency.label %>
-        </span>
-      <% end %>
     </div>
   </section>
 </li>

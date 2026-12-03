@@ -10,7 +10,7 @@ module Mood
     # Imported "Potency" values => level 1-3. Several values ("Low, Medium, High")
     # mean the product comes in different strengths: shown as a range.
     LEVELS = { "low" => 1, "mild" => 1, "medium" => 2, "mid" => 2, "high" => 3 }.freeze
-    LABELS = { 1 => "Low", 2 => "Mid", 3 => "High" }.freeze
+    LABELS = { 1 => "Low", 2 => "Mid", 3 => "Strong" }.freeze
 
     # level: the strongest level (drives the meter); min: the weakest it comes in.
     Potency = Struct.new(:label, :level, :min, keyword_init: true) do

@@ -15,9 +15,9 @@ RSpec.describe Mood::CardFacts do
     {
       "Mild" => [ "Low", 1 ],
       "Medium" => [ "Mid", 2 ],
-      "HIgh" => [ "High", 3 ],
-      "Medium, High" => [ "Mid–High", 3 ],
-      "Low, Medium, High" => [ "Low–High", 3 ]
+      "HIgh" => [ "Strong", 3 ],
+      "Medium, High" => [ "Mid–Strong", 3 ],
+      "Low, Medium, High" => [ "Low–Strong", 3 ]
     }.each do |value, (label, level)|
       it "shows #{value.inspect} as #{label}" do
         potency = described_class.new(with_property("Potency", value)).potency
@@ -34,7 +34,7 @@ RSpec.describe Mood::CardFacts do
       with_property("Potency", "High")
       loaded = Spree::Product.includes(product_properties: :property).find(product.id)
       facts = described_class.new(loaded)
-      expect(facts.potency.label).to eq("High")
+      expect(facts.potency.label).to eq("Strong")
     end
   end
 
