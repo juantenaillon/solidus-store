@@ -67,7 +67,7 @@ RSpec.describe Mood::Quiz do
   it "counts a product sold in several strengths as matching each" do
     matches = described_class.new(goal: "chill", format: "any", strength: "mid").recommendations
     expect(matches.first.product.name).to eq("Chill Gummies")
-    expect(matches.first.reasons).to eq([ "Chill Out", "Low–High potency" ])
+    expect(matches.first.reasons).to eq([ "Chill Out", "Low–Strong potency" ])
   end
 
   it "gives partial credit to a neighbouring strength" do
