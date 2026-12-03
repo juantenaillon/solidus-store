@@ -102,6 +102,26 @@ RSpec.describe "Products page grouped by type", type: :system do
     expect(section_titles).to eq([ "Gummies (2)", "Flower (1)", "Edibles (1)" ])
   end
 
+  it "gives each mood its own page, with the filters folded on landing" do
+    visit nested_taxons_path(sleepy.permalink, keywords: "gummies")
+
+    expect(page).to have_current_path(products_path(keywords: "gummies", mood: "sleepy"))
+    expect(page).to have_css("h1[data-mood-title]", text: "Sleepy")
+    expect(page).to have_title("Sleepy products")
+    expect(find("#product-filters")["data-filters-toggle-active-value"]).to eq("0")
+    click_link "‹ All products"
+    expect(page).to have_current_path(products_path(keywords: "gummies"))
+  end
+
+  it "unfolds the filters once the shopper combines them" do
+    visit products_path(mood: "sleepy,chill")
+    expect(find("#product-filters")["data-filters-toggle-active-value"]).to eq("2")
+    expect(page).to have_no_css("[data-mood-title]")
+
+    visit products_path(mood: "sleepy", type: "gummies")
+    expect(find("#product-filters")["data-filters-toggle-active-value"]).to eq("1")
+  end
+
   it "keeps the mood filter on the See all link" do
     visit products_path(mood: "sleepy")
     within("[data-type-section='flower']") { click_link "See all" }

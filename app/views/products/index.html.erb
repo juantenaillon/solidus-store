@@ -10,8 +10,13 @@
     <%# Open by default (works without JavaScript); on phones the script folds it
         behind the "Filters" button unless a filter is active. %>
     <% active = @selected_types.size + @selected_moods.size %>
-    <%# A single type is that type's own page: its title says what's shown, so keep the list folded. %>
-    <% unfold = @selected_types.size == 1 ? @selected_moods.size : active %>
+    <%# A single type or a single mood is that type's or mood's own page (home
+        tiles and menus land there): its title says what's shown, so keep the
+        list folded. %>
+    <% unfold = if @selected_types.one? then @selected_moods.size
+                elsif @selected_moods.one? then @selected_types.size
+                else active
+                end %>
     <details class="group md:contents" id="product-filters" open data-controller="filters-toggle" data-filters-toggle-active-value="<%= unfold %>">
       <summary class="md:hidden button-outline w-full list-none [&::-webkit-details-marker]:hidden cursor-pointer mb-4">
         <%= t("mood.products.filters_button") %><%= " (#{active})" if active.positive? %>
@@ -26,6 +31,13 @@
   <section class="products_section col-span-full md:col-span-9 lg:col-span-10 min-w-0">
     <% if params[:keywords].present? %>
       <p class="products__results-title text-body-20 mb-6"><%= t("spree.search_results", keywords: h(params[:keywords])) %></p>
+    <% end %>
+
+    <% if @selected_moods.one? && @selected_types.none? %>
+      <%# A mood's own page (home tiles land here): name the mood, like the old category page did. %>
+      <%= link_to "‹ #{t("mood.products.all_products")}", toggle_filter_path(:mood, @selected_moods.first.permalink.split("/").last),
+            class: "inline-block mb-3 text-body-sm font-semibold underline underline-offset-4", data: { back_to_all: true } %>
+      <h1 class="font-serif text-h3 lg:text-h2 mb-6" data-mood-title><%= @selected_moods.first.name %></h1>
     <% end %>
 
     <% if @groups.empty? %>

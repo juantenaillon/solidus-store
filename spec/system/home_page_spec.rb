@@ -37,7 +37,7 @@ RSpec.describe "Home page (shop by need)", type: :system do
     tiles = all("[aria-labelledby=shop-by-need] li a").map(&:text)
     expect(tiles).to eq([ "Better Sleep", "Chill Out" ])
     click_link "Better Sleep"
-    expect(page).to have_current_path(nested_taxons_path(sleepy.permalink))
+    expect(page).to have_current_path(products_path(mood: "sleepy"))
   end
 
   it "fills mood tiles with lifestyle photos, sized for phones and desktops" do

@@ -38,7 +38,8 @@ class DiscoveryController < ApplicationController
     Catalog.new(
       types: Mood::ProductTypes.new.all,
       moods: Spree::Taxonomy.find_by(name: "Moods")&.root&.children.to_a || [],
-      taxons: Spree::Taxon.where.not(parent_id: nil).order(:lft),
+      taxons: Spree::Taxon.where.not(parent_id: nil)
+                         .where.not(taxonomy_id: Spree::Taxonomy.where(name: "Moods").select(:id)).order(:lft),
       products: Spree::Product.available
                               .where(id: Spree::Variant.where(is_master: true).joins(:prices).select(:product_id))
                               .includes(:taxons, master: :prices).order(:name)

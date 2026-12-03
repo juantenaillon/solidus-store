@@ -5,7 +5,7 @@
       <li>
         <% if (photo = tile.photo) %>
           <%# Lifestyle photo filling the tile; a dark gradient keeps the label readable on any photo. %>
-          <%= link_to nested_taxons_path(tile.taxon.permalink),
+          <%= link_to products_path(mood: tile.taxon.permalink.split("/").last),
                 class: "group relative flex items-end aspect-[16/10] sm:aspect-[4/3] lg:aspect-[16/10] rounded-card overflow-hidden bg-forest-700 p-3 sm:p-4 md:p-6",
                 data: { need_tile: "photo" } do %>
             <%= image_tag photo[960],
@@ -18,7 +18,7 @@
             <span class="relative text-sand font-bold text-body-md sm:text-body-20 md:text-h6 lg:text-h4 leading-none tracking-[-0.04em] [text-shadow:0_1px_8px_rgb(0_0_0/0.45)]"><%= tile.label %></span>
           <% end %>
         <% else %>
-          <%= link_to nested_taxons_path(tile.taxon.permalink),
+          <%= link_to products_path(mood: tile.taxon.permalink.split("/").last),
                 class: "group relative flex items-end h-36 md:h-48 lg:h-[178px] rounded-card overflow-hidden bg-forest-700 p-4 md:p-6",
                 data: { need_tile: "product" } do %>
             <% image = tile.image %>

@@ -17,7 +17,17 @@ class TaxonsController < StoreController
 
   def load_taxon
     @taxon = Spree::Taxon.friendly.find(params[:id])
-    redirect_to nested_taxons_path(@taxon), status: :moved_permanently if params[:id] != @taxon.permalink
+    if (mood = mood_slug(@taxon))
+      # Mood pages are the product listing filtered by that mood.
+      redirect_to products_path(request.query_parameters.slice("keywords").merge(mood: mood)), status: :moved_permanently
+    elsif params[:id] != @taxon.permalink
+      redirect_to nested_taxons_path(@taxon), status: :moved_permanently
+    end
+  end
+
+  # "sleepy" for Moods > Sleepy; nil for any other taxon.
+  def mood_slug(taxon)
+    taxon.permalink.split("/").last if taxon.depth == 1 && taxon.taxonomy.name == "Moods"
   end
 
   def accurate_title
