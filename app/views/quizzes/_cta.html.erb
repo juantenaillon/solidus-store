@@ -1,0 +1,8 @@
+<%# Bottom-of-page prompt that opens the product quiz. %>
+<section class="mt-6 rounded-card bg-surface px-6 py-8 md:px-10 md:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5" data-quiz-cta>
+  <div>
+    <h2 class="text-h6 md:text-h5"><%= t("mood.quiz.cta_title") %></h2>
+    <p class="text-body-sm md:text-body text-black/70 mt-1"><%= t("mood.quiz.cta_body") %></p>
+  </div>
+  <%= link_to t("mood.quiz.cta_button"), quiz_path, class: "button-primary shrink-0 text-center" %>
+</section>

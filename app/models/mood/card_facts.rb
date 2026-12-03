@@ -12,7 +12,10 @@ module Mood
     LEVELS = { "low" => 1, "mild" => 1, "medium" => 2, "mid" => 2, "high" => 3 }.freeze
     LABELS = { 1 => "Low", 2 => "Mid", 3 => "High" }.freeze
 
-    Potency = Struct.new(:label, :level, keyword_init: true)
+    # level: the strongest level (drives the meter); min: the weakest it comes in.
+    Potency = Struct.new(:label, :level, :min, keyword_init: true) do
+      def covers?(wanted) = (min..level).cover?(wanted)
+    end
 
     def initialize(product)
       @product = product
@@ -32,8 +35,8 @@ module Mood
       levels = property("Potency").to_s.split(",").filter_map { |value| LEVELS[value.strip.downcase] }.uniq.sort
       @potency =
         if levels.empty? then nil
-        elsif levels.size == 1 then Potency.new(label: LABELS[levels.first], level: levels.first)
-        else Potency.new(label: "#{LABELS[levels.first]}–#{LABELS[levels.last]}", level: levels.last)
+        elsif levels.size == 1 then Potency.new(label: LABELS[levels.first], level: levels.first, min: levels.first)
+        else Potency.new(label: "#{LABELS[levels.first]}–#{LABELS[levels.last]}", level: levels.last, min: levels.first)
         end
     end
 

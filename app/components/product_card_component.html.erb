@@ -25,6 +25,9 @@
   </section>
 
   <section class="dark:text-black mt-2 md:mt-3 flex flex-col gap-1">
+    <% if note %>
+      <p class="text-[11px] md:text-body-xs font-semibold text-primary" data-card-note><%= note %></p>
+    <% end %>
     <header class="product-card_header text-body-sm md:text-body-md font-medium tracking-[-0.02em] line-clamp-2">
       <%= link_to(
         product.name,

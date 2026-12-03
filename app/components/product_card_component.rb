@@ -6,16 +6,19 @@ class ProductCardComponent < ViewComponent::Base
     locale: I18n.locale,
     price: product.master.default_price,
     additional_classes: "",
-    home_collection: false
+    home_collection: false,
+    note: nil
   )
     @product = product
     @locale = locale
     @price = price
     @additional_classes = additional_classes
     @home_collection = home_collection
+    @note = note
   end
 
-  attr_reader :product, :locale, :price, :additional_classes
+  # note: an optional line above the name, e.g. why the quiz picked it.
+  attr_reader :product, :locale, :price, :additional_classes, :note
 
   def main_image
     product.gallery.images.first
