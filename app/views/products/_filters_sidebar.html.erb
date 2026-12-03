@@ -1,0 +1,43 @@
+<%# Type and Mood filters. Kept as links (class "taxonomies") so they work without JavaScript. %>
+<nav class="taxonomies flex flex-col gap-y-8" aria-label="<%= t("mood.products.filters") %>">
+  <% if @product_types.all.any? %>
+    <section aria-labelledby="filter-type">
+      <h2 id="filter-type" class="font-bold text-body-md mb-3"><%= t("mood.products.type") %></h2>
+      <ul class="flex flex-col gap-y-2">
+        <% @product_types.all.each do |type| %>
+          <% on = filter_selected?(:type, type.slug) %>
+          <li>
+            <%= link_to toggle_filter_path(:type, type.slug), class: "flex items-center gap-x-2 hover:underline underline-offset-4 #{'font-bold' if on}",
+                  aria: { current: (on ? "true" : nil) }, data: { filter: "type-#{type.slug}" } do %>
+              <span class="inline-flex w-4 h-4 rounded border-2 border-black items-center justify-center text-body-xs <%= 'bg-black text-sand' if on %>" aria-hidden="true"><%= "✓" if on %></span>
+              <%= type.name %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @moods.any? %>
+    <section aria-labelledby="filter-mood">
+      <h2 id="filter-mood" class="font-bold text-body-md mb-3"><%= t("mood.products.mood") %></h2>
+      <ul class="flex flex-col gap-y-2">
+        <% @moods.each do |mood| %>
+          <% slug = mood.permalink.split("/").last %>
+          <% on = filter_selected?(:mood, slug) %>
+          <li>
+            <%= link_to toggle_filter_path(:mood, slug), class: "flex items-center gap-x-2 hover:underline underline-offset-4 #{'font-bold' if on}",
+                  aria: { current: (on ? "true" : nil) }, data: { filter: "mood-#{slug}" } do %>
+              <span class="inline-flex w-4 h-4 rounded border-2 border-black items-center justify-center text-body-xs <%= 'bg-black text-sand' if on %>" aria-hidden="true"><%= "✓" if on %></span>
+              <%= mood.name %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @selected_types.any? || @selected_moods.any? %>
+    <%= link_to t("mood.products.clear_filters"), clear_filters_path, class: "underline text-body-sm w-fit" %>
+  <% end %>
+</nav>

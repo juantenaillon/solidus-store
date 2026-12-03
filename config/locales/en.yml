@@ -144,4 +144,12 @@ en:
       skipped: "Skipped. Your next order is on %{date}."
       cancelled: "Your subscription is cancelled. You won't be charged again."
       resumed: "Your subscription is active again."
+    products:
+      filters: "Filter products"
+      filters_button: "Filters"
+      type: "Type"
+      mood: "Mood"
+      clear_filters: "Clear filters"
+      previous: "Previous %{type}"
+      next: "More %{type}"
 

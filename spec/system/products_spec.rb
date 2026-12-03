@@ -210,7 +210,8 @@ RSpec.describe "Visiting Products", type: :system do
   end
 
   it "hides products without price" do
-    expect(page.all("ul.products-grid li").size).to eq(12)
+    # Every product is listed (grouped by type), no pagination.
+    expect(page.all("ul.products-grid li").size).to eq(Spree::Product.available.count)
     stub_spree_preferences(show_products_without_price: false)
     stub_spree_preferences(currency: "GBP")
     visit products_path

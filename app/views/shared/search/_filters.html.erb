@@ -3,6 +3,10 @@
 <% unless filters.empty? %>
   <%= form_tag '', method: :get, id: 'sidebar_products_search', class: "mt-8" do %>
     <%= hidden_field_tag 'per_page', params[:per_page] %>
+    <%# Keep the Type / Mood / search choices when filtering by price. %>
+    <% %i[type mood keywords].each do |kept| %>
+      <%= hidden_field_tag kept, params[kept], id: nil if params[kept].present? %>
+    <% end %>
 
     <% filters.each do |filter| %>
       <%= render(FilterComponent.new(filter: filter, search_params: params[:search])) %>

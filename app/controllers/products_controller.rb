@@ -12,9 +12,22 @@ class ProductsController < StoreController
     raise ActionController::BadRequest.new, error.message
   end
 
+  # Grouped by product type (one carousel per type), filtered by Type and Mood.
+  # Within a group several choices mean "any of"; Type and Mood combine.
+  ALL_PRODUCTS = 1000
+
   def index
-    @searcher = build_searcher(params.merge(include_images: true))
-    @products = @searcher.retrieve_products
+    @searcher = build_searcher(params.merge(include_images: true, per_page: ALL_PRODUCTS, page: 1))
+    @product_types = Mood::ProductTypes.new
+    @moods = Spree::Taxonomy.find_by(name: "Moods")&.root&.children.to_a || []
+    @selected_types = @product_types.find_all(filter_values(:type))
+    @selected_moods = @moods.select { |mood| filter_values(:mood).include?(mood.permalink.split("/").last) }
+
+    products = @searcher.retrieve_products
+    products = within_taxons(products, @selected_types.flat_map(&:taxons)) if @selected_types.any?
+    products = within_taxons(products, @selected_moods) if @selected_moods.any?
+    @products = products.includes(:taxons)
+    @groups = @product_types.group(@products)
   end
 
   def show
@@ -30,6 +43,14 @@ class ProductsController < StoreController
   end
 
   private
+
+  def filter_values(name)
+    params[name].to_s.split(",").map(&:strip).compact_blank
+  end
+
+  def within_taxons(products, taxons)
+    products.where(id: Spree::Product.in_taxons(*taxons).select(:id))
+  end
 
   def accurate_title
     if @product

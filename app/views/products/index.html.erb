@@ -1,19 +1,33 @@
 <div class="products wrapper grid-container gap-7 mt-8 mb-20">
   <aside class="col-span-full m-0 md:col-span-3 lg:col-span-2">
-    <% if "products" == params[:controller] && @taxon %>
-      <%= render 'shared/search/filters', taxon: @taxon %>
-    <% else %>
-      <%= render 'shared/navigation/taxonomies', taxon: @taxon %>
-      <%= render 'shared/search/filters', taxon: @taxon %>
-    <% end %>
+    <%# Open by default (works without JavaScript); on phones the script folds it
+        behind the "Filters" button unless a filter is active. %>
+    <% active = @selected_types.size + @selected_moods.size %>
+    <details class="group md:contents" id="product-filters" open data-controller="filters-toggle" data-filters-toggle-active-value="<%= active %>">
+      <summary class="md:hidden button-outline w-full list-none [&::-webkit-details-marker]:hidden cursor-pointer mb-4">
+        <%= t("mood.products.filters_button") %><%= " (#{active})" if active.positive? %>
+      </summary>
+      <div class="md:block">
+        <%= render "products/filters_sidebar" %>
+        <%= render "shared/search/filters", taxon: @taxon %>
+      </div>
+    </details>
   </aside>
-  <section class="products_section col-span-full md:col-span-9 lg:col-span-10">
-    <% if params[:keywords] && @products.empty? %>
-      <span style="text-red drop-shadow-sm text-h6 font-serif md:text-h5 lg:text-h3">
-        <%= t('spree.no_products_found') %>
-      </span>
+
+  <section class="products_section col-span-full md:col-span-9 lg:col-span-10 min-w-0">
+    <% if params[:keywords].present? %>
+      <p class="products__results-title text-body-20 mb-6"><%= t("spree.search_results", keywords: h(params[:keywords])) %></p>
+    <% end %>
+
+    <% if @groups.empty? %>
+      <p class="text-h6 mb-4"><%= t("spree.no_products_found") %></p>
+      <% if @selected_types.any? || @selected_moods.any? %>
+        <%= link_to t("mood.products.clear_filters"), clear_filters_path, class: "button-outline" %>
+      <% end %>
     <% else %>
-      <%= render 'products', products: @products, taxon: @taxon %>
+      <% @groups.each do |type, products| %>
+        <%= render "products/type_section", type: type, products: products %>
+      <% end %>
     <% end %>
   </section>
 </div>
