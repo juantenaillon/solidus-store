@@ -109,6 +109,8 @@ RSpec.describe "Products page grouped by type", type: :system do
     expect(page).to have_css("h1[data-mood-title]", text: "Sleepy")
     expect(page).to have_title("Sleepy products")
     expect(find("#product-filters")["data-filters-toggle-active-value"]).to eq("0")
+    # Folded on phones before the first paint, so nothing jumps when the page's JavaScript loads
+    expect(page).to have_css("#product-filters > script", visible: :all, text: "open = false")
     click_link "‹ All products"
     expect(page).to have_current_path(products_path(keywords: "gummies"))
   end
@@ -116,6 +118,7 @@ RSpec.describe "Products page grouped by type", type: :system do
   it "unfolds the filters once the shopper combines them" do
     visit products_path(mood: "sleepy,chill")
     expect(find("#product-filters")["data-filters-toggle-active-value"]).to eq("2")
+    expect(page).to have_no_css("#product-filters > script", visible: :all)
     expect(page).to have_no_css("[data-mood-title]")
 
     visit products_path(mood: "sleepy", type: "gummies")

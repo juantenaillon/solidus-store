@@ -7,8 +7,11 @@
 %>
 <div class="products wrapper grid-container gap-7 mt-8 mb-20">
   <aside class="col-span-full m-0 md:col-span-3 lg:col-span-2">
-    <%# Open by default (works without JavaScript); on phones the script folds it
-        behind the "Filters" button unless a filter is active. %>
+    <%# On phones the list folds behind the "Filters" button unless the shopper
+        is combining filters; from the md breakpoint up it is always open.
+        It is open in the HTML (works without JavaScript); the script inside
+        folds it on phones while the page is being read, before anything is
+        drawn, so the products never jump when the page's JavaScript loads. %>
     <% active = @selected_types.size + @selected_moods.size %>
     <%# A single type or a single mood is that type's or mood's own page (home
         tiles and menus land there): its title says what's shown, so keep the
@@ -18,6 +21,9 @@
                 else active
                 end %>
     <details class="group md:contents" id="product-filters" open data-controller="filters-toggle" data-filters-toggle-active-value="<%= unfold %>">
+      <% if unfold.zero? %>
+        <script>if (!matchMedia("(min-width: 768px)").matches) document.currentScript.parentElement.open = false</script>
+      <% end %>
       <summary class="md:hidden button-outline w-full list-none [&::-webkit-details-marker]:hidden cursor-pointer mb-4">
         <%= t("mood.products.filters_button") %><%= " (#{active})" if active.positive? %>
       </summary>
