@@ -17,9 +17,17 @@ module Mood
         @imported_average = 0.0
         @imported_count = 0
       end
-      count, sum = product.persisted? ? Review.approved.where(product: product).pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(rating), 0)")) : [ 0, 0 ]
-      @site_count = count.to_i
-      @site_sum = sum.to_i
+      @site_count, @site_sum = product.review_stats
+    end
+
+    # Loads the approved-review stats of many products in one query.
+    def self.preload(products)
+      products = products.to_a
+      stats = Review.approved.where(product_id: products.map(&:id)).group(:product_id)
+                    .pluck(:product_id, Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(rating), 0)"))
+                    .to_h { |id, count, sum| [ id, [ count.to_i, sum.to_i ] ] }
+      products.each { |product| product.review_stats = stats.fetch(product.id, [ 0, 0 ]) }
+      products
     end
 
     def count

@@ -1,6 +1,6 @@
 <%= render "home/hero" %>
 <%= render "home/needs", tiles: @needs if @needs.any? %>
 <%= render "home/categories", tiles: @categories if @categories.any? %>
-<%= render "home/product_row", title: t("mood.home.bestsellers"), products: @bestsellers, id: "bestsellers" if @bestsellers.any? %>
+<%= render "home/product_row", title: t("mood.home.bestsellers"), products: @bestsellers, id: "bestsellers", taxon: mood_storefront.bestsellers_taxon if @bestsellers.any? %>
 <%= render "home/trust" %>
-<%= render "home/product_row", title: t("mood.home.bundles"), products: @bundles, id: "bundles" if @bundles.any? %>
+<%= render "home/product_row", title: t("mood.home.bundles"), products: @bundles, id: "bundles", taxon: mood_storefront.bundles_taxon if @bundles.any? %>

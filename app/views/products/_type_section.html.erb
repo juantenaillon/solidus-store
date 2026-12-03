@@ -1,24 +1,28 @@
 <%# One product type. `layout: :carousel` (default) is a swipeable row with a
-    link to the type's own page; `:grid` is that page (every product, no link). %>
+    link to the type's own page; `:grid` is that page (every product, no link).
+    Also used on the homepage (bestsellers, bundles) with `url:` for the link
+    and `show_count: false`. %>
 <% layout = local_assigns.fetch(:layout, :carousel) %>
-<% linked = layout == :carousel && type.taxons.any? %>
+<% url = local_assigns.fetch(:url) { type_page_path(type) if type.taxons.any? } %>
+<% linked = layout == :carousel && url.present? %>
+<% count = local_assigns.fetch(:show_count, true) ? products.size : nil %>
 <section class="mb-10 md:mb-12" aria-labelledby="type-<%= type.slug %>" data-type-section="<%= type.slug %>"
   <% if layout == :carousel %>data-controller="row-scroller"<% end %>>
   <div class="flex items-center justify-between gap-x-4 mb-3 md:mb-4">
     <h2 id="type-<%= type.slug %>" class="text-h6 md:text-h5">
       <% if linked %>
-        <%= link_to type_page_path(type), class: "group inline-flex items-center gap-x-1 hover:underline underline-offset-4", data: { type_link: type.slug } do %>
+        <%= link_to url, class: "group inline-flex items-center gap-x-1 hover:underline underline-offset-4", data: { type_link: type.slug } do %>
           <%= type.name %>
-          <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+          <% if count %><span class="text-body-sm font-medium text-black/60">(<%= count %>)</span><% end %>
           <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
         <% end %>
       <% else %>
-        <%= type.name %> <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+        <%= type.name %> <% if count %><span class="text-body-sm font-medium text-black/60">(<%= count %>)</span><% end %>
       <% end %>
     </h2>
     <% if linked %>
       <div class="flex items-center gap-x-3 shrink-0">
-        <%= link_to t("mood.products.see_all"), type_page_path(type),
+        <%= link_to t("mood.products.see_all"), url,
               class: "text-body-sm font-semibold underline underline-offset-4",
               aria: { label: t("mood.products.see_all_type", type: type.name) } %>
         <% if products.size > 1 %>

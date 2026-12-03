@@ -1,13 +1,22 @@
+<%# Product formats as colourful tiles: Mood's palette, a big product cut-out
+    and an arrow. Light colours only, so the dark label always has strong contrast. %>
+<% palette = %w[bg-pink bg-seafoam bg-sun bg-sky bg-dune bg-orange bg-[#D9E8C8]] %>
 <section class="wrapper pb-12" aria-labelledby="explore-products">
   <h2 id="explore-products" class="text-h6 md:text-h5 mb-5"><%= t("mood.home.explore_products") %></h2>
-  <ul class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar snap-x pb-2">
-    <% tiles.each do |tile| %>
-      <li class="snap-start shrink-0">
-        <%= link_to nested_taxons_path(tile.taxon.permalink),
-              class: "flex items-center justify-between gap-3 w-40 h-16 pl-5 pr-2 rounded-chip bg-surface/60 shadow-[2px_2px_2px_rgba(0,0,0,0.25)] hover:bg-surface transition-colors" do %>
-          <span class="text-body"><%= tile.label %></span>
-          <% image = tile.image %>
-          <%= image_tag image.url(:small), alt: "", loading: "lazy", class: "h-12 w-12 object-contain" if image %>
+  <ul class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-3 -mr-5 pr-5 md:mr-0 md:pr-0 lg:grid lg:grid-cols-7 lg:overflow-visible">
+    <% tiles.each_with_index do |tile, index| %>
+      <li class="snap-start shrink-0 lg:shrink">
+        <%= link_to storefront_tile_path(tile),
+              class: "group relative flex flex-col justify-between w-36 h-44 md:w-44 md:h-52 lg:w-auto p-4 rounded-card overflow-hidden #{palette[index % palette.size]} text-black shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200",
+              data: { format_tile: tile.label.parameterize } do %>
+          <span class="relative z-10 font-bold text-body-md md:text-body-20 leading-tight tracking-[-0.03em]"><%= tile.label %></span>
+          <% if (image = tile.image) %>
+            <%= image_tag image.url(:small), alt: "", loading: "lazy",
+                  class: "absolute -right-3 -bottom-3 h-28 w-28 md:h-36 md:w-36 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" %>
+          <% end %>
+          <span class="relative z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black text-sand transition-transform group-hover:translate-x-1" aria-hidden="true">
+            <svg class="w-4 h-4 fill-current"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-right-line"></use></svg>
+          </span>
         <% end %>
       </li>
     <% end %>

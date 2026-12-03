@@ -77,7 +77,7 @@ module Mood
     # anything matching another answer. With no preference at all: the
     # best-rated products.
     def recommendations(limit: RESULT_COUNT)
-      matches = candidates.map { |product| score(product) }
+      matches = ProductRating.preload(candidates).map { |product| score(product) }
       if wanted_mood && matches.any?(&:goal_match)
         matches.select!(&:goal_match)
       elsif preferences.any?

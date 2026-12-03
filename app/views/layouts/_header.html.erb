@@ -49,9 +49,9 @@
         <% if nav_links.any? %>
           <ul>
             <li class="<%= 'current' if current_page?(products_path) %>"><%= link_to t("mood.shop_all"), products_path, class: "font-sans-md whitespace-nowrap" %></li>
-            <% nav_links.each_with_index do |(label, nav_taxon), index| %>
+            <% nav_links.each_with_index do |link, index| %>
               <%# Desktop widths below xl only fit the first few links; the drawer shows them all. %>
-              <li class="<%= 'current' if taxon == nav_taxon %> <%= 'lg:hidden 2xl:list-item' if index >= 3 %>"><%= link_to label, nested_taxons_path(nav_taxon.permalink), class: "font-sans-md whitespace-nowrap" %></li>
+              <li class="<%= 'current' if taxon == link.taxon && !link.type_slug %> <%= 'lg:hidden 2xl:list-item' if index >= 3 %>"><%= link_to link.label, storefront_tile_path(link), class: "font-sans-md whitespace-nowrap" %></li>
             <% end %>
           </ul>
         <% else %>

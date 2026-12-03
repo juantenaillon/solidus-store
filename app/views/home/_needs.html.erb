@@ -12,6 +12,7 @@
                   srcset: photo.to_h { |width, src| [ src, "#{width}w" ] },
                   sizes: "(min-width: 1024px) 31vw, 47vw",
                   alt: "", loading: index < 2 ? "eager" : "lazy", fetchpriority: index < 2 ? "high" : "auto",
+                  style: "object-position: #{tile.photo_focus}",
                   class: "absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %>
             <span class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/30 to-transparent" aria-hidden="true"></span>
             <span class="relative text-sand font-bold text-body-md sm:text-body-20 md:text-h6 lg:text-h4 leading-none tracking-[-0.04em] [text-shadow:0_1px_8px_rgb(0_0_0/0.45)]"><%= tile.label %></span>
