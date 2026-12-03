@@ -23,10 +23,10 @@ RSpec.describe "products", type: :system, caching: true do
     product.update(updated_at: 1.day.from_now)
     visit products_path
 
-    # Cache rewrites:
-    # - 1 x products grid updated item
-    # - 3 x categories in navigation
-    expect(cache_writes.count).to eq(4)
+    # Cache rewrites (/products groups products by type):
+    # - 1 x the updated product's card
+    # - 1 x header navigation (the product's categories were touched)
+    expect(cache_writes.count).to eq(2)
   end
 
   it "busts the cache when all products are soft-deleted" do
@@ -35,8 +35,9 @@ RSpec.describe "products", type: :system, caching: true do
     visit products_path
 
     # Cache rewrites:
-    # - 3 x categories in navigation
-    expect(cache_writes.count).to eq(3)
+    # - 1 x header navigation (the product's categories were touched);
+    #   removed products' cards are simply not rendered
+    expect(cache_writes.count).to eq(1)
   end
 
   it "busts the cache when the newest product is soft-deleted" do
@@ -44,8 +45,9 @@ RSpec.describe "products", type: :system, caching: true do
     visit products_path
 
     # Cache rewrites:
-    # - 3 x categories in navigation
-    expect(cache_writes.count).to eq(3)
+    # - 1 x header navigation (the product's categories were touched);
+    #   removed products' cards are simply not rendered
+    expect(cache_writes.count).to eq(1)
   end
 
   it "busts the cache when an older product is soft-deleted" do
@@ -53,7 +55,8 @@ RSpec.describe "products", type: :system, caching: true do
     visit products_path
 
     # Cache rewrites:
-    # - 3 x categories in navigation
-    expect(cache_writes.count).to eq(3)
+    # - 1 x header navigation (the product's categories were touched);
+    #   removed products' cards are simply not rendered
+    expect(cache_writes.count).to eq(1)
   end
 end

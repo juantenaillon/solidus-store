@@ -1,0 +1,26 @@
+<%# One product type: title, count and a swipeable row of product cards. %>
+<section class="mb-12" aria-labelledby="type-<%= type.slug %>" data-controller="row-scroller" data-type-section="<%= type.slug %>">
+  <div class="flex items-end justify-between gap-x-4 mb-4">
+    <h2 id="type-<%= type.slug %>" class="text-h6 md:text-h5">
+      <%= type.name %> <span class="text-body-sm font-medium text-black/60">(<%= products.size %>)</span>
+    </h2>
+    <% if products.size > 1 %>
+      <div class="hidden md:flex gap-x-2">
+        <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="prev" data-action="row-scroller#prev" aria-label="<%= t("mood.products.previous", type: type.name) %>">&lsaquo;</button>
+        <button type="button" class="w-9 h-9 rounded-full border-2 border-black font-bold disabled:opacity-30" data-row-scroller-target="next" data-action="row-scroller#next" aria-label="<%= t("mood.products.next", type: type.name) %>">&rsaquo;</button>
+      </div>
+    <% end %>
+  </div>
+
+  <ul class="products-grid flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2" data-row-scroller-target="track" data-action="scroll->row-scroller#update">
+    <% products.each do |product| %>
+      <% cache [I18n.locale, current_pricing_options, product] do %>
+        <%= render ProductCardComponent.new(
+          product,
+          price: product.price_for_options(current_pricing_options),
+          additional_classes: "snap-start shrink-0 w-[72%] sm:w-[45%] lg:w-[30%] xl:w-[23%]"
+        ) %>
+      <% end %>
+    <% end %>
+  </ul>
+</section>
