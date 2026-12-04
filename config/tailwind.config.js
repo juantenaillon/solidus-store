@@ -18,7 +18,7 @@ module.exports = {
       '3xl': '1536px',
     },
     // Mood brand font is Centra No2 (licensed). DM Sans is the free stand-in,
-    // loaded from Google Fonts in the storefront layout.
+    // self-hosted (@font-face in shared/_font_preload).
     fontFamily: {
       sans: ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],
       'sans-md': ['"Centra No2"', '"DM Sans"', 'system-ui', 'sans-serif'],

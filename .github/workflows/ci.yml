@@ -196,7 +196,12 @@ jobs:
           verified=$(grep -i '^set-cookie: age_verified=' yes.hdr | sed -E 's/^[Ss]et-[Cc]ookie: ([^;]+).*/\1/' | tr -d '\r')
           test -n "$verified"
           printf 'cookie = "%s"\n' "$verified" > ~/.curlrc
-          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ | grep -q "Weed for every need"
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/ > home.html
+          grep -q "Weed for every need" home.html
+          # The self-hosted DM Sans font is precompiled and served
+          font=$(grep -oE '/assets/dm-sans/dm-sans-latin-[0-9a-f]+\.woff2' home.html | head -1)
+          test -n "$font"
+          test "$(curl -fsS -o /dev/null -w "%{http_code}" -H "X-Forwarded-Proto: https" "http://localhost:3000$font")" = "200"
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:3000/admin/login
           docker exec app ls -ld /rails/storage
 

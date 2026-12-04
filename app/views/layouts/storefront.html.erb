@@ -7,12 +7,7 @@
     <%= render "shared/seo_head" %>
     <%= csrf_meta_tags %>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <%# Loaded without blocking the first paint (text shows in the fallback font, then swaps). %>
-    <% fonts_url = "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" %>
-    <link rel="preload" as="style" href="<%= fonts_url %>" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="<%= fonts_url %>"></noscript>
+    <%= render "shared/font_preload" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_include_tag 'solidus_storefront' %>
     <%= stylesheet_link_tag 'solidus_storefront', media: 'screen' %>
