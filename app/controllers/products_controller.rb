@@ -27,7 +27,10 @@ class ProductsController < StoreController
     products = @searcher.retrieve_products
     products = within_taxons(products, @selected_types.flat_map(&:taxons)) if @selected_types.any?
     products = within_taxons(products, @selected_moods) if @selected_moods.any?
-    @products = Mood::ProductRating.preload(products.includes(:taxons, product_properties: :property))
+    # Everything a card shows, for every product at once (not one lookup per card).
+    @products = Mood::ProductRating.preload(
+      products.includes(:taxons, product_properties: :property, variant_images: { attachment_attachment: :blob })
+    )
     @groups = @product_types.group(@products)
   end
 

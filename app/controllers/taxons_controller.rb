@@ -11,6 +11,7 @@ class TaxonsController < StoreController
   def show
     @searcher = build_searcher(params.merge(taxon: @taxon.id, include_images: true))
     @products = @searcher.retrieve_products
+    preload_card_data(@products)
   end
 
   private
@@ -23,6 +24,15 @@ class TaxonsController < StoreController
     elsif params[:id] != @taxon.permalink
       redirect_to nested_taxons_path(@taxon), status: :moved_permanently
     end
+  end
+
+  # Everything a product card shows, for the whole page at once (not one
+  # lookup per card). Keeps @products a paginated relation for the view.
+  CARD_DATA = [ :taxons, { product_properties: :property, variant_images: { attachment_attachment: :blob } } ].freeze
+
+  def preload_card_data(products)
+    ActiveRecord::Associations::Preloader.new(records: products.to_a, associations: CARD_DATA).call
+    Mood::ProductRating.preload(products.to_a)
   end
 
   # "sleepy" for Moods > Sleepy; nil for any other taxon.
